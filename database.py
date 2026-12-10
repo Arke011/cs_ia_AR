@@ -179,10 +179,30 @@ class Database:
             price_cents, purchase_date, warranty_days, return_days, image_path)
             ) # insert receipt row into receipts table
 
-            return receipt_row.lastrowid # return the receipt row id
+        return receipt_row.lastrowid # return the receipt row id
         
-    def update_receipt(self,):
-        
+    def update_receipt(self, user_id, receipt_id, product_name, merchant_name, 
+                       category_name, price_cents, purchase_date, warranty_days, 
+                       return_days, image_path):
+        with self.conn:
+            merchant_id, category_id = self.name_ids(merchant_name, category_name) # get merchant/category id using name_ids function
+            cursor = self.conn.execute("""
+            UPDATE receipts
+            SET product_name = ?, merchant_id = ?, category_id = ?, 
+            price_cents = ?, purchase_date = ?, warranty_days = ?, 
+            return_days = ?, image_path = ?
+            WHERE receipt_id = ? AND user_id = ?
+            """, (product_name, merchant_id, category_id, price_cents, 
+                  purchase_date, warranty_days, return_days, image_path, receipt_id, user_id),
+            ) # update a receipt after a user edits its values
+
+            if cursor.rowcount == 0: # handle edge case where merchant name is added to table after an UPDATE that matches nothing
+                raise ValueError("Receipt not found")
+
+        if cursor.rowcount == 1: # check if the UPDATE changed anything and return True or False
+            return True
+        else:
+            return False
 
     def delete_receipt(self, user_id, receipt_id):
         with self.conn: # save changes together if success, do not save if error
