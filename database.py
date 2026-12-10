@@ -102,6 +102,12 @@ class Database:
                                        username, hash_password(password))
         return cursor.lastrowid # return primary key for the new row
 
+    def find_user(self, username):
+        return self.conn.execute(
+            "SELECT user_id, username, password_hash FROM users WHERE username = ?",
+            (username,),
+        ).fetchone() # look up user's login record
+
     def get_settings(self, user_id): # load user preferences
         row = self.conn.execute(""" 
 
