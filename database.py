@@ -1,19 +1,14 @@
 import sqlite3
 from pathlib import Path
-from PyQt6.QtCore import QCoreApplication, QStandardPaths
 import hmac
 from hashlib import pbkdf2_hmac
 from secrets import token_bytes
 
-datapath_ = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))
-dbpath_ = datapath_ / "receipify.db"
-
 DBSCHEMA_ = """
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL
-    UNIQUE(username COLLATE NOCASE)
+    username TEXT UNIQUE(username COLLATE NOCASE) NOT NULL,
+    password_hash TEXT NOT NULL,
 );
 
 CREATE TABLE IF NOT EXISTS receipts (
@@ -54,16 +49,16 @@ CREATE TABLE IF NOT EXISTS settings (
 """
 
 algo_ = "pbkdf2_sha256"
-def hash_password(password): # salted hash to make each password create a different hash
+def hash_password(password, iterations = 600000): # salted hash to make each password create a different hash
     salt = token_bytes(16)
-    key = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 600000) # high iteration count to make brute-force guessing slow
+    key = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations) # high iteration count to make brute-force guessing slow
 
     salt_hex = salt.hex() # turn salt bytes into readable text
     key_hex = key.hex() # turn key bytes into readable text
-    return f"{algo_}${600000}${salt_hex}${key_hex}"
+    return f"{algo_}${iterations}${salt_hex}${key_hex}"
 
 class Database:
-    def __init__(self, path=dbpath_):
+    def __init__(self, path=dbpath):
         Path(path).parent.mkdir(parents= True, exist_ok = True)
         self.conn = sqlite3.connect(path) # connect to database
         self.conn.row_factory = sqlite3.Row # let rows be read by column name
