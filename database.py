@@ -1,0 +1,72 @@
+import sqlite3
+from pathlib import Path
+from PyQt6.QtCore import QCoreApplication, QStandardPaths
+
+QCoreApplication.setOrganizationName("csia")
+QCoreApplication.setApplicationName("receipify")
+
+datapath_ = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))
+dbpath_ = datapath_ / "receipify.db"
+
+
+try:
+    conn = sqlite3.connect("receipify.db")
+    print("Database created")
+except sqlite3.OperationalError as e:
+    print("Failed to create database")
+
+
+DBSCHEMA_ = """
+CREATE TABLE IF NOT EXISTS users (
+    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS receipts (
+    receipt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    merchant_id INTEGER NOT NULL,
+    category_id INTEGER NOT NULL,
+    product_name TEXT NOT NULL,
+    price_cents INTEGER NOT NULL DEFAULT 0,
+    purchase_date TEXT NOT NULL,
+    warranty_days INTEGER NOT NULL DEFAULT 0,
+    return_days INTEGER NOT NULL DEFAULT 0,
+    image_path TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (merchant_id) REFERENCES merchants(merchant_id),
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+);
+
+CREATE TABLE IF NOT EXISTS merchants (
+    merchant_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    merchant_name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+    category_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+    user_id INTEGER PRIMARY KEY,
+    default_warranty_days INTEGER NOT NULL,
+    default_return_days INTEGER NOT NULL,
+    warranty_warning_threshold INTEGER NOT NULL,
+    return_warning_threshold INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+"""
+
+class Database:
+    def __init__(self, path=dbpath_):
+        Path(path).parent.mkdir(parents= True, exist_ok = True)
+        self.conn = sqlite3.connect(path) # connect to database
+        self.conn.row_factory = sqlite3.Row # let rows be read by column name
+        self.conn.execute("PRAGMA foreign_keys = ON") # enables foreign key constraints
+        self.conn.executescript(DBSCHEMA_) # create database based on defined structure
+
+    def close(self):
+        self.conn.close() # close database connection
