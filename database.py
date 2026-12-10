@@ -57,6 +57,25 @@ def hash_password(password, iterations = 600000): # salted hash to make each pas
     key_hex = key.hex() # turn key bytes into readable text
     return f"{algo_}${iterations}${salt_hex}${key_hex}"
 
+def verify_password(password, stored):
+    try:
+        algorithm, iterations_, salt_hex, key_hex = stored.split("$")
+        if algorithm != algo_:
+            return False
+
+        iterations = int(iterations_)
+        salt = bytes.fromhex(salt_hex)
+        expected_key = bytes.fromhex(key_hex)
+    except (AttributeError, ValueError):
+        return False
+
+    try:
+        key_real = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    except (AttributeError, ValueError, OverflowError):
+        return False
+
+    return hmac.compare_digest(key_real, expected_key)
+
 class Database:
     def __init__(self, path):
         Path(path).parent.mkdir(parents= True, exist_ok = True)
