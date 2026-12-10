@@ -5,9 +5,9 @@ from dataclasses import dataclass
 class Receipt:
     id: int
     user_id: int
-    product: str
-    merchant: str
-    category: str
+    product_name: str
+    merchant_name: str
+    category_name: str
     price_cents: int
     purchase_date: str
     warranty_days: int

@@ -51,7 +51,14 @@ CREATE TABLE IF NOT EXISTS settings (
 """
 
 receipts_query = """
-
+SELECT receipts.receipt_id AS id, receipts.user_id, receipts.product_name, merchants.merchant_name, categories.category_name,
+    receipts.price_cents, receipts.purchase_date, receipts.warranty_days, receipts.return_days,
+    receipts.image_path, receipts.created_at
+FROM receipts
+JOIN merchants ON receipts.merchant_id = merchants.merchant_id
+JOIN categories ON receipts.category_id = categories.category_id
+WHERE receipts.user_id = ?
+ORDER BY id DESC
 """
 
 default_settings = {
@@ -164,15 +171,15 @@ class Database:
     def add_receipt(self, user_id, product_name, merchant_name, category_name, price_cents, 
                     purchase_date, warranty_days, return_days, image_path):
         with self.conn: # save changes together if success, do not save if error
-            merchant_id, category_id = self.name_ids(merchant_name, category_name)
+            merchant_id, category_id = self.name_ids(merchant_name, category_name) # get merchant/category id using name_ids function
             receipt_row = self.conn.execute("""
             INSERT INTO receipts (user_id, product_name, merchant_id, category_id, 
             price_cents, purchase_date, warranty_days, return_days, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""", 
             (user_id, product_name, merchant_id, category_id, 
             price_cents, purchase_date, warranty_days, return_days, image_path)
-            )
+            ) # insert receipt row into receipts table
 
-            return receipt_row.lastrowid
+            return receipt_row.lastrowid # return the receipt row id
         
     def update_receipt(self,):
         
