@@ -98,8 +98,9 @@ class Database:
         if self.find_user(username) != None: # check for username duplicates
             raise ValueError("Username unavailable")
         with self.conn: # group INSERT with SQLite transaction
-            cursor = self.conn.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", # insert username and salted hash + protect from sql injection
-                                       username, hash_password(password))
+            # insert username and salted hash + protect from sql injection (the line below)
+            cursor = self.conn.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", 
+                                       (username, hash_password(password))) 
         return cursor.lastrowid # return primary key for the new row
 
     def find_user(self, username):
