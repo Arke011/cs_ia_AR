@@ -4,6 +4,8 @@ import hmac
 from hashlib import pbkdf2_hmac
 from secrets import token_bytes
 
+from receipt import Receipt
+
 DBSCHEMA_ = """
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,6 +48,30 @@ CREATE TABLE IF NOT EXISTS settings (
     return_warning_threshold INTEGER NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
+"""
+
+receipts_query = """
+SELECT
+    receipts.receipt_id AS id,
+    receipts.user_id,
+    receipts.product_name AS product,
+    merchants.merchant_name AS merchant,
+    categories.category_name AS category,
+    receipts.price_cents,
+    receipts.purchase_date,
+    receipts.warranty_days,
+    receipts.return_days,
+    receipts.image_path,
+    receipts.created_at
+FROM receipts
+INNER JOIN merchants
+    ON merchants.merchant_id = receipts.merchant_id
+INNER JOIN categories
+    ON categories.category_id = receipts.category_id
+WHERE receipts.user_id = ?
+ORDER BY
+    receipts.purchase_date DESC,
+    receipts.receipt_id DESC
 """
 
 default_settings = {
@@ -94,6 +120,15 @@ class Database:
     def close(self):
         self.conn.close() # close database connection
 
+#User logic:
+
+    def log_in(self, username, password):
+            user = self.find_user(username) # check whether the user exists for the entered username
+
+            if user != None and verify_password(password, user["password_hash"]): # check if user exists, only call verify password if exists
+                return user # return the row of the user rercord if login is successful
+            return None # return nothing if the username does not exist or wrong password
+
     def register(self, username, password):
         if self.find_user(username) != None: # check for username duplicates
             raise ValueError("Username unavailable")
@@ -108,6 +143,8 @@ class Database:
             "SELECT user_id, username, password_hash FROM users WHERE username = ?",
             (username,),
         ).fetchone() # look up user's login record
+
+#Settings logic:
 
     def get_settings(self, user_id): # load user preferences
         row = self.conn.execute(""" 
@@ -126,9 +163,51 @@ class Database:
         else:
             return dict(row) # return the settings
 
-    def log_in(self, username, password):
-        user = self.find_user(username) # check whether the user exists for the entered username
+    def save_settings(self, user_id, settings):
+        with self.conn: # runs the query
+            self.conn.execute(
+                """INSERT OR REPLACE INTO SETTINGS (user_id, 
+                default_warranty_days, 
+                default_return_days, 
+                warranty_warning_threshold, 
+                return_warning_threshold)
+                VALUES (:user_id, 
+                :default_warranty_days, 
+                :default_return_days, 
+                :warranty_warning_threshold, 
+                :return_warning_threshold)
+            """,
+            {"user_id": user_id, **settings},
+            ) # save/overwrite user preferences (settings)
 
-        if user != None and verify_password(password, user["password_hash"]): # check if user exists, only call verify password if exists
-            return user # return the row of the user rercord if login is successful
-        return None # return nothing if the username does not exist or wrong password
+#Receipt logic:
+
+    def receipts(self, user_id):
+        cursor = self.conn.execute(receipts_query, (user_id,)) # runs the receipts query
+        receipts: list[Receipt] = [] # creates empty list to store Receipt objects
+        for row in cursor: # loops over each row
+            """unpacks column names/values and assigns them as values in Receipt properties, 
+            appends the Receipt instance to list of Receipt objects (the line below)"""
+            receipts.append(Receipt(**row))
+        return receipts # return the list of Receipts
+
+    def add_receipt(self, user_id, product, merchant, category, 
+                    price_cents, purchase_date, warranty_days = 0, return_days = 0, 
+                    image_path = None):
+        with self.conn: # save changes if success, undo if error
+            merchant_id, category_id = self.name_ids(merchant, category) # get merchant and category ids from their names
+            cursor = self.conn.execute(
+                """INSERT INTO receipts (
+                user_id, 
+                merchant_id, 
+                category_id, 
+                product_name, 
+                price_cents,
+                purchase_date, 
+                warranty_days, 
+                return_days, 
+                image_path)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (user_id, merchant_id, category_id, product, price_cents,
+                 purchase_date, warranty_days, return_days, image_path),
+            ) # insert receipt details and protect from SQL injection
