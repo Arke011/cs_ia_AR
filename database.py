@@ -51,27 +51,7 @@ CREATE TABLE IF NOT EXISTS settings (
 """
 
 receipts_query = """
-SELECT
-    receipts.receipt_id AS id,
-    receipts.user_id,
-    receipts.product_name AS product,
-    merchants.merchant_name AS merchant,
-    categories.category_name AS category,
-    receipts.price_cents,
-    receipts.purchase_date,
-    receipts.warranty_days,
-    receipts.return_days,
-    receipts.image_path,
-    receipts.created_at
-FROM receipts
-INNER JOIN merchants
-    ON merchants.merchant_id = receipts.merchant_id
-INNER JOIN categories
-    ON categories.category_id = receipts.category_id
-WHERE receipts.user_id = ?
-ORDER BY
-    receipts.purchase_date DESC,
-    receipts.receipt_id DESC
+
 """
 
 default_settings = {
@@ -167,22 +147,8 @@ class Database:
         else:
             return dict(row) # return the settings
 
-    def save_settings(self, user_id, settings):
-        with self.conn: # runs the query
-            self.conn.execute(
-                """INSERT OR REPLACE INTO SETTINGS (user_id, 
-                default_warranty_days, 
-                default_return_days, 
-                warranty_warning_threshold, 
-                return_warning_threshold)
-                VALUES (:user_id, 
-                :default_warranty_days, 
-                :default_return_days, 
-                :warranty_warning_threshold, 
-                :return_warning_threshold)
-            """,
-            {"user_id": user_id, **settings},
-            ) # save/overwrite user preferences (settings)
+    def save_settings(self,):
+        
 
 #Receipt logic:
 
@@ -195,53 +161,11 @@ class Database:
             receipts.append(Receipt(**row))
         return receipts # return the list of Receipts
 
-    def add_receipt(self, user_id, product, merchant, category, 
-                    price_cents, purchase_date, warranty_days = 0, return_days = 0, 
-                    image_path = None):
-        with self.conn: # save changes if success, undo if error
-            merchant_id, category_id = self.name_ids(merchant, category) # get merchant and category ids from their names
-            cursor = self.conn.execute(
-                """INSERT INTO receipts (
-                user_id, 
-                merchant_id, 
-                category_id, 
-                product_name, 
-                price_cents,
-                purchase_date, 
-                warranty_days, 
-                return_days, 
-                image_path)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (user_id, merchant_id, category_id, product, price_cents,
-                 purchase_date, warranty_days, return_days, image_path),
-            ) # insert receipt details and protect from SQL injection
-        return cursor.lastrowid # return primary key for the new receipt
+    def add_receipt(self, ):
+        
 
-    def update_receipt(self, user_id, receipt_id, product, merchant, category,
-                       price_cents, purchase_date, warranty_days, return_days, image_path):
-        with self.conn: # save changes if success, undo if error
-            row = self.conn.execute(
-                "SELECT receipt_id FROM receipts WHERE receipt_id = ? AND user_id = ?",
-                (receipt_id, user_id),
-            ).fetchone() # check if the receipt belongs to the user
-            if row == None:
-                return # skip the update if the receipt does not belong to the user
-
-            merchant_id, category_id = self.name_ids(merchant, category) # get merchant and category ids from their names
-            self.conn.execute(
-                """UPDATE receipts SET
-                merchant_id = ?,
-                category_id = ?,
-                product_name = ?,
-                price_cents = ?,
-                purchase_date = ?,
-                warranty_days = ?,
-                return_days = ?,
-                image_path = ?
-                WHERE receipt_id = ? AND user_id = ?""",
-                (merchant_id, category_id, product, price_cents, purchase_date,
-                 warranty_days, return_days, image_path, receipt_id, user_id),
-            ) # save the new receipt details
+    def update_receipt(self,):
+        
 
     def delete_receipt(self, user_id, receipt_id):
         with self.conn: # save changes if success, undo if error
@@ -250,22 +174,23 @@ class Database:
                 (receipt_id, user_id),
             ) # only delete the receipt if it belongs to the user
 
-    def name_ids(self, merchant, category):
-        self.conn.execute(
-            "INSERT OR IGNORE INTO merchants (merchant_name) VALUES (?)",
-            (merchant,),
-        ) # add the merchant if it does not exist
-        self.conn.execute(
-            "INSERT OR IGNORE INTO categories (category_name) VALUES (?)",
-            (category,),
-        ) # add the category if it does not exist
+    def name_ids(self, merchant_name, category_name):
+        merchant_row = self.conn.execute("SELECT merchant_id FROM merchants WHERE merchant_name = ?", (merchant_name,),
+        ).fetchone() # fetch merchant id for the entered merchant name
 
-        merchant_id = self.conn.execute(
-            "SELECT merchant_id FROM merchants WHERE merchant_name = ?",
-            (merchant,),
-        ).fetchone()[0] # get the id for the merchant name
-        category_id = self.conn.execute(
-            "SELECT category_id FROM categories WHERE category_name = ?",
-            (category,),
-        ).fetchone()[0] # get the id for the category name
-        return merchant_id, category_id # return both ids
+        categories_row = self.conn.execute("SELECT category_id FROM categories WHERE category_name = ?", (category_name,),
+        ).fetchone() # fetch category id for the entered category name
+
+        if merchant_row != None: # if there is a merchant name in database table, find its id from the column
+            merchant_id = merchant_row["merchant_id"]
+        else: # if there is not a merchant name in the database table, insert the name and find its id from the column
+            cursor_m = self.conn.execute("INSERT INTO merchants (merchant_name) VALUES (?)", (merchant_name,),)
+            merchant_id = cursor_m.lastrowid # set merchant id as the last inserted row's id
+
+        if categories_row != None: # if there is a category name in database table, find its id from the column
+            category_id = categories_row["category_id"]
+        else: # if there is not a category name in the database table, insert the name and find its id from the column
+            cursor_c = self.conn.execute("INSERT INTO categories (category_name) VALUES (?)", (category_name,),)
+            category_id = cursor_c.lastrowid # set category id as the last inserted row's id
+
+        return merchant_id, category_id
