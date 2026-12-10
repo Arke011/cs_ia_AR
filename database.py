@@ -48,6 +48,13 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 """
 
+default_settings = {
+    "default_warranty_days": 730,
+    "default_return_days": 7,
+    "warranty_warning_threshold": 30,
+    "return_warning_threshold": 3,
+}
+
 algo_ = "pbkdf2_sha256"
 def hash_password(password, iterations = 600000): # salted hash to make each password create a different hash
     salt = token_bytes(16)
@@ -59,22 +66,22 @@ def hash_password(password, iterations = 600000): # salted hash to make each pas
 
 def verify_password(password, stored):
     try:
-        algorithm, iterations_, salt_hex, key_hex = stored.split("$")
+        algorithm, iterations_text, entered_key, stored_key = stored.split("$") # splits the return of hash_password into 4 fields
         if algorithm != algo_:
             return False
 
-        iterations = int(iterations_)
-        salt = bytes.fromhex(salt_hex)
-        expected_key = bytes.fromhex(key_hex)
+        iterations = int(iterations_text) # convert string field into integer
+        salt = bytes.fromhex(entered_key) # convert string field into bytes
+        expected_key = bytes.fromhex(stored_key) # convert string field into bytes
     except (AttributeError, ValueError):
-        return False
+        return False # reject missing or non-string values, also reject corrupted hash
 
     try:
-        key_real = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+        key_real = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations) # compute the real key
     except (AttributeError, ValueError, OverflowError):
-        return False
+        return False # reject invalid passwords and out of range parameters
 
-    return hmac.compare_digest(key_real, expected_key)
+    return hmac.compare_digest(key_real, expected_key) # compare keys in constant time to avoid timing leaks
 
 class Database:
     def __init__(self, path):
@@ -86,3 +93,28 @@ class Database:
 
     def close(self):
         self.conn.close() # close database connection
+
+    def register(self, username, password):
+        if self.find_user(username) != None: # check for username duplicates
+            raise ValueError("Username unavailable")
+        with self.conn: # group INSERT with SQLite transaction
+            cursor = self.conn.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)", # insert username and salted hash + protect from sql injection
+                                       username, hash_password(password))
+        return cursor.lastrowid # return primary key for the new row
+
+    def get_settings(self, user_id):
+        row = self.conn.execute("""
+
+        SELECT default_warranty_days, 
+               default_return_days, 
+               warranty_warning_threshold, 
+               return_warning_thershold
+        FROM settings where user_id = ?
+        """, (user_id,),
+
+        ).fetchone()
+
+        if row == None:
+            return dict(default_settings)
+        else:
+            return dict(row)
