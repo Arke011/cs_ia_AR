@@ -122,6 +122,10 @@ class Database:
 
 #User logic:
 
+    def has_users(self): # check if any users exist
+        row = self.conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() # look up one user
+        return row != None
+
     def log_in(self, username, password):
             user = self.find_user(username) # check whether the user exists for the entered username
 
@@ -211,3 +215,57 @@ class Database:
                 (user_id, merchant_id, category_id, product, price_cents,
                  purchase_date, warranty_days, return_days, image_path),
             ) # insert receipt details and protect from SQL injection
+        return cursor.lastrowid # return primary key for the new receipt
+
+    def update_receipt(self, user_id, receipt_id, product, merchant, category,
+                       price_cents, purchase_date, warranty_days, return_days, image_path):
+        with self.conn: # save changes if success, undo if error
+            row = self.conn.execute(
+                "SELECT receipt_id FROM receipts WHERE receipt_id = ? AND user_id = ?",
+                (receipt_id, user_id),
+            ).fetchone() # check if the receipt belongs to the user
+            if row == None:
+                return # skip the update if the receipt does not belong to the user
+
+            merchant_id, category_id = self.name_ids(merchant, category) # get merchant and category ids from their names
+            self.conn.execute(
+                """UPDATE receipts SET
+                merchant_id = ?,
+                category_id = ?,
+                product_name = ?,
+                price_cents = ?,
+                purchase_date = ?,
+                warranty_days = ?,
+                return_days = ?,
+                image_path = ?
+                WHERE receipt_id = ? AND user_id = ?""",
+                (merchant_id, category_id, product, price_cents, purchase_date,
+                 warranty_days, return_days, image_path, receipt_id, user_id),
+            ) # save the new receipt details
+
+    def delete_receipt(self, user_id, receipt_id):
+        with self.conn: # save changes if success, undo if error
+            self.conn.execute(
+                "DELETE FROM receipts WHERE receipt_id = ? AND user_id = ?",
+                (receipt_id, user_id),
+            ) # only delete the receipt if it belongs to the user
+
+    def name_ids(self, merchant, category):
+        self.conn.execute(
+            "INSERT OR IGNORE INTO merchants (merchant_name) VALUES (?)",
+            (merchant,),
+        ) # add the merchant if it does not exist
+        self.conn.execute(
+            "INSERT OR IGNORE INTO categories (category_name) VALUES (?)",
+            (category,),
+        ) # add the category if it does not exist
+
+        merchant_id = self.conn.execute(
+            "SELECT merchant_id FROM merchants WHERE merchant_name = ?",
+            (merchant,),
+        ).fetchone()[0] # get the id for the merchant name
+        category_id = self.conn.execute(
+            "SELECT category_id FROM categories WHERE category_name = ?",
+            (category,),
+        ).fetchone()[0] # get the id for the category name
+        return merchant_id, category_id # return both ids
