@@ -7,8 +7,8 @@ from secrets import token_bytes
 DBSCHEMA_ = """
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT UNIQUE(username COLLATE NOCASE) NOT NULL,
-    password_hash TEXT NOT NULL,
+    username TEXT COLLATE NOCASE UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS receipts (
@@ -58,7 +58,7 @@ def hash_password(password, iterations = 600000): # salted hash to make each pas
     return f"{algo_}${iterations}${salt_hex}${key_hex}"
 
 class Database:
-    def __init__(self, path=dbpath):
+    def __init__(self, path):
         Path(path).parent.mkdir(parents= True, exist_ok = True)
         self.conn = sqlite3.connect(path) # connect to database
         self.conn.row_factory = sqlite3.Row # let rows be read by column name
