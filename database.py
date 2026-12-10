@@ -161,14 +161,24 @@ class Database:
             receipts.append(Receipt(**row))
         return receipts # return the list of Receipts
 
-    def add_receipt(self, ):
-        
+    def add_receipt(self, user_id, product_name, merchant_name, category_name, price_cents, 
+                    purchase_date, warranty_days, return_days, image_path):
+        with self.conn: # save changes together if success, do not save if error
+            merchant_id, category_id = self.name_ids(merchant_name, category_name)
+            receipt_row = self.conn.execute("""
+            INSERT INTO receipts (user_id, product_name, merchant_id, category_id, 
+            price_cents, purchase_date, warranty_days, return_days, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""", 
+            (user_id, product_name, merchant_id, category_id, 
+            price_cents, purchase_date, warranty_days, return_days, image_path)
+            )
 
+            return receipt_row.lastrowid
+        
     def update_receipt(self,):
         
 
     def delete_receipt(self, user_id, receipt_id):
-        with self.conn: # save changes if success, undo if error
+        with self.conn: # save changes together if success, do not save if error
             self.conn.execute(
                 "DELETE FROM receipts WHERE receipt_id = ? AND user_id = ?",
                 (receipt_id, user_id),
