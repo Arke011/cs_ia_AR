@@ -102,19 +102,26 @@ class Database:
                                        username, hash_password(password))
         return cursor.lastrowid # return primary key for the new row
 
-    def get_settings(self, user_id):
-        row = self.conn.execute("""
+    def get_settings(self, user_id): # load user preferences
+        row = self.conn.execute(""" 
 
         SELECT default_warranty_days, 
                default_return_days, 
                warranty_warning_threshold, 
-               return_warning_thershold
+               return_warning_threshold
         FROM settings where user_id = ?
         """, (user_id,),
 
-        ).fetchone()
+        ).fetchone() # look up user settings for user_id
 
         if row == None:
-            return dict(default_settings)
+            return dict(default_settings) # return default settings if no row exists
         else:
-            return dict(row)
+            return dict(row) # return the settings
+
+    def log_in(self, username, password):
+        user = self.find_user(username) # check whether the user exists for the entered username
+
+        if user != None and verify_password(password, user["password_hash"]): # check if user exists, only call verify password if exists
+            return user # return the row of the user rercord if login is successful
+        return None # return nothing if the username does not exist or wrong password
