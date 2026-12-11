@@ -4,6 +4,14 @@ SHORT_WORD = 4
 LONG_WORD = 8
 MAX_EDITS = 2
 
+PURCHASE_DATE_NEWEST = "Purchase date (newest)"
+PURCHASE_DATE_OLDEST = "Purchase date (oldest)"
+PRICE_LOWEST = "Price (low to high)"
+PRICE_HIGHEST = "Price (high to low)"
+NAME_A_Z = "Name (A to Z)"
+NAME_Z_A = "Name (Z to A)"
+SORT_OPTIONS = (PURCHASE_DATE_NEWEST, PURCHASE_DATE_OLDEST, PRICE_LOWEST, PRICE_HIGHEST, NAME_A_Z, NAME_Z_A)
+
 def edit_distance(typed, word): # compute smallest number of edits to turn typed into the beginning of word
     m = len(typed)
     n = len(word)
@@ -64,12 +72,12 @@ def close_match(typed_words, receipt): # decide whether receipt appears when sea
 
 def passes_filters(receipt, filters, today): # return true if a receipt passes every filter
     # read chosen filter values
-    chosen_merchant = filters["merchant"]
-    chosen_category = filters["category"]
-    chosen_warranty_status = filters["warranty_status"]
-    chosen_return_status = filters["return_status"]
-    chosen_date_from = filters["date_from"]
-    chosen_date_until = filters["date_until"]
+    chosen_merchant = filters.get("merchant")
+    chosen_category = filters.get("category")
+    chosen_warranty_status = filters.get("warranty_status")
+    chosen_return_status = filters.get("return_status")
+    chosen_date_from = filters.get("date_from")
+    chosen_date_until = filters.get("date_until")
 
     warranty_status, return_status = receipt.status(today) # check the warranty/return status of the actual receipt
 
@@ -88,3 +96,19 @@ def passes_filters(receipt, filters, today): # return true if a receipt passes e
         return False
     
     return True
+
+def sort_receipts(receipts, sort_order):
+    if sort_order == PURCHASE_DATE_NEWEST:
+        return sorted(receipts, key = lambda receipt:(receipt.purchase_date, receipt.id), reverse = True)
+    elif sort_order == PURCHASE_DATE_OLDEST:
+        return sorted(receipts, key = lambda receipt:(receipt.purchase_date, receipt.id), reverse = False)
+    elif sort_order == PRICE_HIGHEST:
+        return sorted(receipts, key = lambda receipt:(receipt.price_cents, receipt.id), reverse = True)
+    elif sort_order == PRICE_LOWEST:
+        return sorted(receipts, key = lambda receipt:(receipt.price_cents, receipt.id), reverse = False)
+    elif sort_order == NAME_A_Z:
+        return sorted(receipts, key = lambda receipt:(receipt.product_name.lower(), receipt.id), reverse = False)
+    elif sort_order == NAME_Z_A:
+        return sorted(receipts, key = lambda receipt:(receipt.product_name.lower(), receipt.id), reverse = True)
+
+    raise ValueError(f"{sort_order} is unknown")
