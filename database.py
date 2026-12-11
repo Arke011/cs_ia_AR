@@ -139,14 +139,12 @@ class Database:
 
     def get_settings(self, user_id): # load user preferences
         row = self.conn.execute(""" 
-
         SELECT default_warranty_days, 
-               default_return_days, 
-               warranty_warning_threshold, 
-               return_warning_threshold
+            default_return_days, 
+            warranty_warning_threshold, 
+            return_warning_threshold
         FROM settings where user_id = ?
         """, (user_id,),
-
         ).fetchone() # look up user settings for user_id
 
         if row == None:
@@ -154,9 +152,25 @@ class Database:
         else:
             return dict(row) # return the settings
 
-    def save_settings(self,):
-        
+    def save_settings(self, user_id, default_warranty_days, default_return_days, 
+                      warranty_warning_threshold, return_warning_threshold):
+        with self.conn:
+            cursor = self.conn.execute("""
+            UPDATE settings
+            SET default_warranty_days = ?, default_return_days = ?, warranty_warning_threshold = ?, 
+                return_warning_threshold = ?
+            WHERE user_id = ?
+            """, (default_warranty_days, default_return_days, warranty_warning_threshold, return_warning_threshold, user_id),
+            )
 
+            if cursor.rowcount == 0:
+                self.conn.execute("""
+                INSERT INTO settings (user_id, default_warranty_days, default_return_days, 
+                warranty_warning_threshold, return_warning_threshold)
+                VALUES (?, ?, ?, ?, ?)
+                """, (user_id, default_warranty_days, default_return_days, warranty_warning_threshold, return_warning_threshold),
+                )
+        
 #Receipt logic:
 
     def receipts(self, user_id):
@@ -174,7 +188,7 @@ class Database:
             merchant_id, category_id = self.name_ids(merchant_name, category_name) # get merchant/category id using name_ids function
             receipt_row = self.conn.execute("""
             INSERT INTO receipts (user_id, product_name, merchant_id, category_id, 
-            price_cents, purchase_date, warranty_days, return_days, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""", 
+                price_cents, purchase_date, warranty_days, return_days, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""", 
             (user_id, product_name, merchant_id, category_id, 
             price_cents, purchase_date, warranty_days, return_days, image_path)
             ) # insert receipt row into receipts table
@@ -189,8 +203,8 @@ class Database:
             cursor = self.conn.execute("""
             UPDATE receipts
             SET product_name = ?, merchant_id = ?, category_id = ?, 
-            price_cents = ?, purchase_date = ?, warranty_days = ?, 
-            return_days = ?, image_path = ?
+                price_cents = ?, purchase_date = ?, warranty_days = ?, 
+                return_days = ?, image_path = ?
             WHERE receipt_id = ? AND user_id = ?
             """, (product_name, merchant_id, category_id, price_cents, 
                   purchase_date, warranty_days, return_days, image_path, receipt_id, user_id),
