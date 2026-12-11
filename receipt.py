@@ -2,6 +2,17 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+ACTIVE = "Active"
+EXPIRING_SOON = "Expiring soon"
+EXPIRED = "Expired"
+NO_PERIOD = "No period"
+STATUSES = (ACTIVE, EXPIRING_SOON, EXPIRED, NO_PERIOD)
+SOON_DAYS = 30
+MAX_DAYS = 36500
+DATE_FORMAT = "%Y-%m-%d"
+CENT = Decimal("0.01")
+CENTS_PER_UNIT = 100
+
 # Functions to check if user input is valid:
 
 def price_check(price_text, field_name):
@@ -12,18 +23,18 @@ def price_check(price_text, field_name):
         if not price_.is_finite(): # reject undefined price
             raise ValueError(f"{field_name} must be a finite number")
     
-        price_ = price_.quantize(Decimal("0.01"), rounding = ROUND_HALF_UP) # round price to nearest cent, edge case where 24.995 becomes 25
+        price_ = price_.quantize(CENT, rounding = ROUND_HALF_UP) # round price to nearest cent, edge case where 24.995 becomes 25
     except InvalidOperation: # stop invalid decimal or unsuccessful rounding
         raise ValueError(f"{field_name} must be a valid number")
 
     if price_ <= 0: # reject negative or zero prices
         raise ValueError(f"{field_name} must be a positive number")
 
-    return int(price_ * 100) # convert rounded price to cents as an integer
+    return int(price_ * CENTS_PER_UNIT) # convert rounded price to cents as an integer
 
 def date_check(date_text, field_name, today = None):
     if today == None:
-        today = date.today() # set today as today's date to know when to a reject a date that is in the future
+        today = date.today() # set today as today's date to know when to reject a date that is in the future
 
     date_text = date_text.strip() # remove whitespaces from date
 
@@ -31,9 +42,9 @@ def date_check(date_text, field_name, today = None):
         raise ValueError(f"{field_name} cannot be empty")
 
     try:
-        purchase_date = datetime.strptime(date_text, "%Y-%m-%d").date() # parse text into proper date (make 2026-8-9 turn to 2026-08-09)
+        purchase_date = datetime.strptime(date_text, DATE_FORMAT).date() # parse text into proper date (make 2026-8-9 turn to 2026-08-09)
     except ValueError: # catch invalid/impossible date
-        raise ValueError(f"{field_name} must be in YYYY-MM-DD format")
+        raise ValueError(f"{field_name} must be a valid date in YYYY-MM-DD format")
 
     if purchase_date > today: # reject date in the future
         raise ValueError(f"{field_name} cannot be in the future")
@@ -51,8 +62,8 @@ def days_check(days_text, field_name):
     except ValueError:
         raise ValueError(f"{field_name} must be a whole number")
 
-    if not(days >= 0 and days <= 36500): # reject values outside specified range
-        raise ValueError(f"{field_name} must be between 0 and 36500")
+    if not(days >= 0 and days <= MAX_DAYS): # reject values outside specified range
+        raise ValueError(f"{field_name} must be between 0 and {MAX_DAYS}")
 
     return days # return days as an integer
 
@@ -84,7 +95,7 @@ class Receipt:
             return None
         
         try:
-            purchase_date = datetime.strptime(purchase_date, "%Y-%m-%d").date() # convert text to a date
+            purchase_date = datetime.strptime(purchase_date, DATE_FORMAT).date() # convert text to a date
         except (ValueError, TypeError): # reject invalid text
             return None
         
@@ -100,17 +111,17 @@ class Receipt:
             expiry = self.expiry_date(self.purchase_date, days) # get the expiry date of the period
 
             if expiry == None:
-                statuses.append("No period") # make status = "no period" if there is no period specified
+                statuses.append(NO_PERIOD) # make status = "no period" if there is no period specified
                 continue # skip further calculations and check the next period
 
             days_left = (expiry - today).days # find number of days until expiry
 
             if days_left < 0: # check if expiry date has already passed
-                statuses.append("Expired")
-            elif days_left <= 30: # check if expiry date is within 30 days
-                statuses.append("Expiring soon")
-            else: # check if expiry date has more than 30 days remaining
-                statuses.append("Active")
+                statuses.append(EXPIRED)
+            elif days_left <= SOON_DAYS: # check if expiry date is within 30 days
+                statuses.append(EXPIRING_SOON)
+            else: # if expiry date has more than 30 days remaining
+                statuses.append(ACTIVE)
 
         status_w, status_r = statuses # assign status from statuses list to warranty and return period
 

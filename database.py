@@ -6,6 +6,14 @@ from secrets import token_bytes
 
 from receipt import Receipt
 
+DEFAULT_WARRANTY_DAYS = 730
+DEFAULT_RETURN_DAYS = 7
+DEFAULT_WARRANTY_WARNING_THRESHOLD = 30
+DEFAULT_RETURN_WARNING_THRESHOLD = 3
+PASSWORD_HASH_ITERATIONS = 600000
+PASSWORD_SALT_BYTES = 16
+PASSWORD_HASH_DIGEST = "sha256"
+
 DBSCHEMA_ = """
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,16 +70,16 @@ ORDER BY id DESC
 """
 
 default_settings = {
-    "default_warranty_days": 730,
-    "default_return_days": 7,
-    "warranty_warning_threshold": 30,
-    "return_warning_threshold": 3,
+    "default_warranty_days": DEFAULT_WARRANTY_DAYS,
+    "default_return_days": DEFAULT_RETURN_DAYS,
+    "warranty_warning_threshold": DEFAULT_WARRANTY_WARNING_THRESHOLD,
+    "return_warning_threshold": DEFAULT_RETURN_WARNING_THRESHOLD,
 }
 
 algo_ = "pbkdf2_sha256"
-def hash_password(password, iterations = 600000): # salted hash to make each password create a different hash
-    salt = token_bytes(16)
-    key = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations) # high iteration count to make brute-force guessing slow
+def hash_password(password, iterations = PASSWORD_HASH_ITERATIONS): # salted hash to make each password create a different hash
+    salt = token_bytes(PASSWORD_SALT_BYTES)
+    key = pbkdf2_hmac(PASSWORD_HASH_DIGEST, password.encode("utf-8"), salt, iterations) # high iteration count to make brute-force guessing slow
 
     salt_hex = salt.hex() # turn salt bytes into readable text
     key_hex = key.hex() # turn key bytes into readable text
@@ -90,7 +98,7 @@ def verify_password(password, stored):
         return False # reject missing or non-string values, also reject corrupted hash
 
     try:
-        key_real = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations) # compute the real key
+        key_real = pbkdf2_hmac(PASSWORD_HASH_DIGEST, password.encode("utf-8"), salt, iterations) # compute the real key
     except (AttributeError, ValueError, OverflowError):
         return False # reject invalid passwords and out of range parameters
 

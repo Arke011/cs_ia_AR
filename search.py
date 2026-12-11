@@ -1,5 +1,9 @@
 from receipt import Receipt
 
+SHORT_WORD = 4
+LONG_WORD = 8
+MAX_EDITS = 2
+
 def edit_distance(typed, word): # compute smallest number of edits to turn typed into the beginning of word
     m = len(typed)
     n = len(word)
@@ -22,12 +26,12 @@ def edit_distance(typed, word): # compute smallest number of edits to turn typed
     return min(dp[m])
 
 def allowed_edits(typed): # assign how many edits are allowed based on word length (0 for a word shorter than 4 letters, up to 2 for words 8 letters and more)
-    if len(typed) < 4: 
+    if len(typed) < SHORT_WORD:
         allowed_ = 0
-    elif len(typed) < 8:
+    elif len(typed) < LONG_WORD:
         allowed_ = 1
     else: 
-        allowed_ = 2
+        allowed_ = MAX_EDITS
 
     return allowed_
 
