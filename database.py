@@ -161,7 +161,7 @@ class Database:
                 return_warning_threshold = ?
             WHERE user_id = ?
             """, (default_warranty_days, default_return_days, warranty_warning_threshold, return_warning_threshold, user_id),
-            )
+            ) # update user's settings when changed
 
             if cursor.rowcount == 0:
                 self.conn.execute("""
@@ -169,7 +169,7 @@ class Database:
                 warranty_warning_threshold, return_warning_threshold)
                 VALUES (?, ?, ?, ?, ?)
                 """, (user_id, default_warranty_days, default_return_days, warranty_warning_threshold, return_warning_threshold),
-                )
+                ) # insert user settings if they were defaults before
         
 #Receipt logic:
 
@@ -198,20 +198,24 @@ class Database:
     def update_receipt(self, user_id, receipt_id, product_name, merchant_name, 
                        category_name, price_cents, purchase_date, warranty_days, 
                        return_days, image_path):
-        with self.conn:
-            merchant_id, category_id = self.name_ids(merchant_name, category_name) # get merchant/category id using name_ids function
-            cursor = self.conn.execute("""
-            UPDATE receipts
-            SET product_name = ?, merchant_id = ?, category_id = ?, 
-                price_cents = ?, purchase_date = ?, warranty_days = ?, 
-                return_days = ?, image_path = ?
-            WHERE receipt_id = ? AND user_id = ?
-            """, (product_name, merchant_id, category_id, price_cents, 
-                  purchase_date, warranty_days, return_days, image_path, receipt_id, user_id),
-            ) # update a receipt after a user edits its values
+        try: # catch an edge case where an UPDATE that matches nothing adds a merchant name to the database
+            with self.conn:
+                merchant_id, category_id = self.name_ids(merchant_name, category_name) # get merchant/category id using name_ids function
+                cursor = self.conn.execute("""
+                UPDATE receipts
+                SET product_name = ?, merchant_id = ?, category_id = ?, 
+                    price_cents = ?, purchase_date = ?, warranty_days = ?, 
+                    return_days = ?, image_path = ?
+                WHERE receipt_id = ? AND user_id = ?
+                """, (product_name, merchant_id, category_id, price_cents, 
+                    purchase_date, warranty_days, return_days, image_path, receipt_id, user_id),
+                ) # update a receipt after a user edits its values
 
-            if cursor.rowcount == 0: # handle edge case where merchant name is added to table after an UPDATE that matches nothing
-                raise ValueError("Receipt not found")
+                if cursor.rowcount == 0:
+                    raise ValueError("Recept not found")
+
+        except ValueError:
+            return False
 
         if cursor.rowcount == 1: # check if the UPDATE changed anything and return True or False
             return True
