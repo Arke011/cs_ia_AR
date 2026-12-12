@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import QDialog
 from PyQt6 import uic
 from pathlib import Path
+from create_account_window import CreateAccountDialog
 
 class LoginDialog(QDialog):
     def __init__(self, db): # initialize dialog with database connection
@@ -11,7 +12,7 @@ class LoginDialog(QDialog):
         self.db = db # save database reference
         self.errorLBL.setText("") # make sure error label is empty
         self.user = None # initialize initial user login state
-        self.loginBTN.clicked.connect(self.log_in) # close dialog when loginBTN clicked (status accepted)
+        self.loginBTN.clicked.connect(self.log_in) # attempt to log in when loginBTN is clicked
         self.cancelBTN.clicked.connect(self.reject) # close dialog when cancelBTN clicked (status rejected)
 
     def log_in(self):
@@ -32,3 +33,9 @@ class LoginDialog(QDialog):
 
         self.user = user # save user record
         self.accept() # close the dialog
+
+    def open_create_account(self):
+        dialog = CreateAccountDialog(self.db)  # instantiate sign up dialog with shared db
+        if dialog.exec() == QDialog.DialogCode.Accepted:  # check if new account was created
+            self.user = dialog.user  # copy created user record onto LoginDialog
+            self.accept()  # skip login and open MainWindow
