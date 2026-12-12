@@ -23,7 +23,7 @@ def save_image(file_path, images_dir): # copy image into the application's stora
     source = image_check(file_path) # validate the Path of an image file and store the Path
 
     destination_ = Path(images_dir) # convert destination directory into a Path object
-    destination_.mkdir(parents=True, exist_ok=True) # create folder if needed
+    destination_.mkdir(parents = True, exist_ok = True) # create folder if needed
 
     suffix = source.suffix.lower() # extract and lowercase the extension of the source
     unique_name = f"{uuid.uuid4().hex}{suffix}" # generate random file name and keep image extension
@@ -37,4 +37,4 @@ def delete_image(image_name, images_dir): # delete a stored image
         return
 
     target = Path(images_dir) / image_name # create path of the image that needs to be deleted
-    target.unlink(missing_ok=True) # delete target file and ignore error if file does not exist
+    target.unlink(missing_ok = True) # delete target file and ignore error if file does not exist

@@ -1,6 +1,10 @@
 from PyQt6.QtCore import QCoreApplication, QStandardPaths
 from pathlib import Path
 from database import Database
+from login_window import LoginDialog
+from main_window import MainWindow
+import sys
+from PyQt6.QtWidgets import QApplication, QDialog
 
 def get_db_path():
     QCoreApplication.setOrganizationName("csia")
@@ -10,9 +14,26 @@ def get_db_path():
     return Path(datapath) / "receipify.db" # set path for the database
 
 def main():
-    dbpath = get_db_path() # get the database path
-    db = Database(dbpath) # open the database and create its tables
-    db.close()
+    app = QApplication(sys.argv)  # create QApplication
+
+    dbpath = get_db_path()  # get database path
+    db = Database(dbpath)  # open the database and create its tables
+
+    images_dir = Path(dbpath).parent / "images"  # get path of images folder
+
+    while True:  # loop between login and main window until cancel or windwo closed without logging out
+        login = LoginDialog(db)  # start a new login dialog each time
+        if login.exec() != QDialog.DialogCode.Accepted:  # exit if cancelled or rejected
+            break
+
+        window = MainWindow(db, login.user, images_dir)  # create main window with db, user, and images path
+        window.show()  # show the main window
+        app.exec()  # run Qt event loop until MainWindow closes
+
+        if not window.logged_out:  # stop if user closed window normally
+            break
+
+    db.close()  # end database connection
 
 if __name__ == "__main__":
     main()
