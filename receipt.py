@@ -123,9 +123,9 @@ class Receipt:
 
             if days_left < 0: # check if expiry date has already passed
                 statuses.append(EXPIRED)
-            elif days_left <= threshold: # check if expiry date is within 30 days
+            elif days_left <= threshold: # check if expiry date is within user warning threshold
                 statuses.append(EXPIRING_SOON)
-            else: # if expiry date has more than 30 days remaining
+            else: # if expiry date has more than user warning threshold remaining
                 statuses.append(ACTIVE)
 
         status_w, status_r = statuses # assign status from statuses list to warranty and return period
