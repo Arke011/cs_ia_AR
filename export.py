@@ -51,4 +51,4 @@ def export_json(receipts, file_path, settings, today = None):
     rows = export_rows(receipts, settings, today) # get rows to write to the JSON file
 
     with open(file_path, "w", encoding = "utf-8") as file: # open the JSON file for writing
-        json.dump(rows, file, indent = 2, ensure_ascii = False) # indent by 2 spaces to keep letters like Š and ė readable
+        json.dump(rows, file, indent = 2, ensure_ascii = False) # indent by 2 spaces and use ensure_ascii to keep letters like Š and ė readable
