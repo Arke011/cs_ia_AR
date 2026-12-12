@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from receipt import ACTIVE, DATE_FORMAT, EXPIRED, EXPIRING_SOON
 
-MAX_ALERTS = 10
+MAX_ALERTS = 8
 
 def summarize(receipts, settings, today = None):
     if today == None:
@@ -98,8 +98,8 @@ def expiry_alerts(receipts, settings, today = None):
                 item = (days_left, receipt, period_name) # collect data into a tuple
                 alerts.append(item) # add tuple to list
 
-    alerts.sort(key=lambda item: (item[0], item[1].product_name.lower(), item[1].id)) # sort by time left ascending, then by name and receipt id
+    alerts.sort(key=lambda item: (item[0], item[1].product_name.lower(), item[1].id, item[2])) # sort by time left ascending, then by name and receipt id
 
     shown = alerts[:MAX_ALERTS] # show only the maximum allowed alerts
-    extra_count = len(alerts) - len(shown) # cout how many alerts were not shown
-    return shown, extra_count # return how many alerts are visible and how many hidden
+    extra_count = len(alerts) - len(shown) # count how many alerts were not shown
+    return shown, extra_count # return visible alerts and how many hidden
