@@ -12,6 +12,7 @@ MAX_DAYS = 36500
 DATE_FORMAT = "%Y-%m-%d"
 CENT = Decimal("0.01")
 CENTS_PER_UNIT = 100
+CURRENCY = "EUR"
 
 # Functions to check if user input is valid:
 
@@ -32,14 +33,19 @@ def price_check(price_text, field_name):
 
     return int(price_ * CENTS_PER_UNIT) # convert rounded price to cents as an integer
 
-CURRENCY = "EUR"
-CENTS_PER_UNIT = 100
+def price_text(cents):
+    euros = cents // CENTS_PER_UNIT # find euros without floating point rounding
+    remaining_cents = cents % CENTS_PER_UNIT # find the amount of cents remaining
+
+    return f"{euros}.{remaining_cents:02d}" # return decimal string
 
 def format_price(cents):
-    euros = cents // CENTS_PER_UNIT # compute how many euros without floating point rounding
-    remaining_cents = cents % CENTS_PER_UNIT # find how many cents are leftover
-    return f"{CURRENCY} {euros:,}.{remaining_cents:02d}" # add commas to thousands and pad cents to two digits
+    # add currency and commas for thousands
+    price_ = price_text(cents) 
+    euros_, cents_ = price_.split(".")
+    euros_format = f"{int(euros_):,}"
 
+    return f"{CURRENCY} {euros_format}.{cents_}"
 
 def date_check(date_text, field_name, today = None):
     if today == None:
