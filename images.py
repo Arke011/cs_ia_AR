@@ -12,8 +12,9 @@ def image_check(file_path): # check whether selected image exists and has suppor
         raise ValueError("The selected path is not a file.")
     
     suffix = path.suffix.lower() # extract file extension and make it lowercase
+
     if suffix not in IMAGE_TYPES: # reject unsupported extension
-        extensions = ", ".join(IMAGE_TYPES)
+        extensions = ", ".join(IMAGE_TYPES) # combine strings into one string and separate with a comma + space
         raise ValueError(f"Unsupported image type (please use {extensions})")
 
     return path # return the validated path
