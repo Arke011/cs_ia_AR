@@ -1,4 +1,4 @@
-from receipt import Receipt
+from receipt import Receipt, price_check
 
 SHORT_WORD = 4
 LONG_WORD = 8
@@ -113,3 +113,39 @@ def sort_receipts(receipts, sort_order):
         return sorted(receipts, key = lambda receipt:(receipt.product_name.lower(), receipt.id), reverse = True)
 
     raise ValueError(f"{sort_order} is unknown")
+
+def search(receipts, query_text, filters, sort_order, settings, today = None):
+    query_text = query_text.strip().lower() # strip spaces and make lowercase
+
+    if query_text == "": # check if the query is empty, if yes, then every receipt is a candidate
+        candidates = receipts
+    else:
+        try:
+            price_cents = price_check(query_text, "Price") # check if the query is a valid price
+        except ValueError:
+            price_cents = None
+
+        ex_matches = [] # list of exact matches
+
+        for receipt in receipts:
+            # check if query matches receipt's text or price does
+            if query_text in receipt_text(receipt) or (price_cents != None and price_cents == receipt.price_cents):
+                ex_matches.append(receipt)
+
+        if ex_matches or price_cents != None: # check whether we have exact matches in text or price
+            candidates = ex_matches
+        else:
+            words = query_text.split() # split query text into separate words
+            candidates = []
+
+            for receipt in receipts:
+                if close_match(words, receipt): # check if a receipt is a close match, if yes, append it to candidates
+                    candidates.append(receipt)
+
+    filtered_receipts = []
+
+    for candidate in candidates: # check if a receipt passes fitlers
+        if passes_filters(candidate, filters, today, settings):
+            filtered_receipts.append(candidate)
+
+    return sort_receipts(filtered_receipts, sort_order) # sort the receipts
