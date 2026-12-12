@@ -36,12 +36,18 @@ class MainWindow(QMainWindow):
     def load_receipts(self):
         self.receipts = self.db.receipts(self.user_id)  # store user's receipts
 
+    def show_settings(self): # show current setting values in the corresponding setting text fields
+        self.default_warrantyTXT.setText(str(self.settings["default_warranty_days"]))
+        self.default_returnTXT.setText(str(self.settings["default_return_days"]))
+        self.warranty_thresholdTXT.setText(str(self.settings["warranty_warning_threshold"]))
+        self.return_thresholdTXT.setText(str(self.settings["return_warning_threshold"]))
+
     def save_settings(self):
         try:
             warranty_days = days_check(self.default_warrantyTXT.text(), "Default warranty")  # parse warranty days
             return_days = days_check(self.default_returnTXT.text(), "Default return period")  # parse return days
-            warranty_threshold = days_check(self.warranty_warningTXT.text(), "Warranty warning")  # parse warranty warning
-            return_threshold = days_check(self.return_warningTXT.text(), "Return warning")  # parse return warning
+            warranty_threshold = days_check(self.warranty_thresholdTXT.text(), "Warranty warning")  # parse warranty warning
+            return_threshold = days_check(self.return_thresholdTXT.text(), "Return warning")  # parse return warning
         except ValueError as error:  # stop invalid input
             QMessageBox.warning(self, "Invalid Settings", str(error))  # show error popup
             return  # stop before saving to database
