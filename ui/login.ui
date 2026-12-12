@@ -122,9 +122,9 @@
   </layout>
  </widget>
  <tabstops>
-  <tabstop>loginBTN</tabstop>
   <tabstop>usernameTXT</tabstop>
   <tabstop>passwordTXT</tabstop>
+  <tabstop>loginBTN</tabstop>
   <tabstop>create_accountBTN</tabstop>
   <tabstop>cancelBTN</tabstop>
  </tabstops>
