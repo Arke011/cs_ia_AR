@@ -87,7 +87,7 @@ def expiry_alerts(receipts, settings, today = None):
 
         # pair status, day count, and label text so it is simpler
         periods = (
-            (warranty_status, receipt.warranty_status, "Warranty"),
+            (warranty_status, receipt.warranty_days, "Warranty"),
             (return_status, receipt.return_days, "Return"),
         )
 

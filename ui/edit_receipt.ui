@@ -280,6 +280,19 @@
    </item>
   </layout>
  </widget>
+ <tabstops>
+  <tabstop>cancelBTN</tabstop>
+  <tabstop>productTXT</tabstop>
+  <tabstop>merchantTXT</tabstop>
+  <tabstop>categoryTXT</tabstop>
+  <tabstop>priceTXT</tabstop>
+  <tabstop>dateTXT</tabstop>
+  <tabstop>warrantyTXT</tabstop>
+  <tabstop>returnTXT</tabstop>
+  <tabstop>choose_fileBTN</tabstop>
+  <tabstop>remove_imageBTN</tabstop>
+  <tabstop>saveBTN</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>
