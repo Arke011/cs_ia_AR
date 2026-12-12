@@ -32,6 +32,15 @@ def price_check(price_text, field_name):
 
     return int(price_ * CENTS_PER_UNIT) # convert rounded price to cents as an integer
 
+CURRENCY = "EUR"
+CENTS_PER_UNIT = 100
+
+def format_price(cents):
+    euros = cents // CENTS_PER_UNIT # compute how many euros without floating point rounding
+    remaining_cents = cents % CENTS_PER_UNIT # find how many cents are leftover
+    return f"{CURRENCY} {euros:,}.{remaining_cents:02d}" # add commas to thousands and pad cents to two digits
+
+
 def date_check(date_text, field_name, today = None):
     if today == None:
         today = date.today() # set today as today's date to know when to reject a date that is in the future
