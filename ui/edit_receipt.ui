@@ -171,7 +171,7 @@
         <string>No Image</string>
        </property>
        <property name="scaledContents">
-        <bool>true</bool>
+        <bool>false</bool>
        </property>
        <property name="alignment">
         <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -189,14 +189,14 @@
        <item>
         <widget class="QLabel" name="image_nameLBL">
          <property name="text">
-          <string>image.jpg</string>
+          <string/>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="image_pathLBL">
          <property name="text">
-          <string>pathtoimage</string>
+          <string/>
          </property>
         </widget>
        </item>
@@ -281,7 +281,6 @@
   </layout>
  </widget>
  <tabstops>
-  <tabstop>cancelBTN</tabstop>
   <tabstop>productTXT</tabstop>
   <tabstop>merchantTXT</tabstop>
   <tabstop>categoryTXT</tabstop>
@@ -292,6 +291,7 @@
   <tabstop>choose_fileBTN</tabstop>
   <tabstop>remove_imageBTN</tabstop>
   <tabstop>saveBTN</tabstop>
+  <tabstop>cancelBTN</tabstop>
  </tabstops>
  <resources/>
  <connections/>
