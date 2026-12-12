@@ -9,8 +9,9 @@ class LoginDialog(QDialog):
         uic.loadUi(Path(__file__).parent / "ui" / "login.ui", self) # load the ui
 
         self.db = db # save database reference
+        self.errorLBL.setText("") # make sure error label is empty
         self.user = None # initialize initial user login state
-        self.loginBTN.clicked.connect(self.accept) # close dialog when loginBTN clicked (status accepted)
+        self.loginBTN.clicked.connect(self.log_in) # close dialog when loginBTN clicked (status accepted)
         self.cancelBTN.clicked.connect(self.reject) # close dialog when cancelBTN clicked (status rejected)
 
     def log_in(self):
