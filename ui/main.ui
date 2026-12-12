@@ -25,6 +25,13 @@
      <layout class="QHBoxLayout" name="horizontalLayout">
       <item>
        <widget class="QLabel" name="usernameLBL">
+        <property name="font">
+         <font>
+          <family>Arial</family>
+          <pointsize>12</pointsize>
+          <bold>true</bold>
+         </font>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -64,6 +71,92 @@
        <attribute name="title">
         <string>Receipts</string>
        </attribute>
+       <layout class="QVBoxLayout" name="verticalLayout_2">
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayout_2">
+          <item>
+           <widget class="QLineEdit" name="searchTXT">
+            <property name="placeholderText">
+             <string>Search by product, shop, category or price</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="filtersBTN">
+            <property name="text">
+             <string>Filters</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="addBTN">
+            <property name="text">
+             <string>Add Receipt</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="editBTN">
+            <property name="text">
+             <string>Edit</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="deleteBTN">
+            <property name="text">
+             <string>Delete</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="resultsLBL">
+          <property name="text">
+           <string>Showing 0 receipts</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QListWidget" name="receiptsLST">
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="selectionMode">
+           <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+          </property>
+          <property name="iconSize">
+           <size>
+            <width>80</width>
+            <height>80</height>
+           </size>
+          </property>
+          <property name="spacing">
+           <number>6</number>
+          </property>
+          <property name="viewMode">
+           <enum>QListView::ViewMode::ListMode</enum>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="emptyLBL">
+          <property name="text">
+           <string>No receipts yet. Press &quot;Add Receipt&quot; to add one.</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignmentFlag::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </widget>
       <widget class="QWidget" name="dashboard_tab">
        <attribute name="title">
@@ -87,6 +180,12 @@
  </widget>
  <tabstops>
   <tabstop>tabsTAB</tabstop>
+  <tabstop>searchTXT</tabstop>
+  <tabstop>filtersBTN</tabstop>
+  <tabstop>addBTN</tabstop>
+  <tabstop>editBTN</tabstop>
+  <tabstop>deleteBTN</tabstop>
+  <tabstop>receiptsLST</tabstop>
   <tabstop>logoutBTN</tabstop>
  </tabstops>
  <resources/>
