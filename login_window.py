@@ -13,6 +13,7 @@ class LoginDialog(QDialog):
         self.errorLBL.setText("") # make sure error label is empty
         self.user = None # initialize initial user login state
         self.loginBTN.clicked.connect(self.log_in) # attempt to log in when loginBTN is clicked
+        self.create_accountBTN.clicked.connect(self.open_create_account)
         self.cancelBTN.clicked.connect(self.reject) # close dialog when cancelBTN clicked (status rejected)
 
     def log_in(self):
