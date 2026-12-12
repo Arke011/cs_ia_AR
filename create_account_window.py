@@ -20,7 +20,7 @@ class CreateAccountDialog(QDialog):
     def create_account(self):
         username_ = self.usernameTXT.text() # read username
         password = self.passwordTXT.text() # read password
-        confirm = self.confirmTXT.text() # read confirmation password
+        confirm = self.confirm_passwordTXT.text() # read confirmation password
 
         try:
             username = username_check(username_, "Username") # validate username
