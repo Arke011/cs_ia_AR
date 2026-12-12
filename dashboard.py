@@ -10,13 +10,13 @@ def summarize(receipts, settings, today = None):
     total_active_warranties = 0
     total_expired_warranties = 0
 
-    # dictionaries to store cents spent in year, month and per categoryu
+    # dictionaries to store cents spent in year, month and per category
     years = {}
     months = {}
     categories = {}
 
     for receipt in receipts:
-        total_spending += receipt.price_cents # assign receipt's price
+        total_spending += receipt.price_cents # add receipt's price
 
         # find warranty status, leave return_status unused intentionally (so that expired or active records are not double scored + return periods are short)
         warranty_status, return_status = receipt.status(today, settings)
@@ -26,7 +26,7 @@ def summarize(receipts, settings, today = None):
         elif warranty_status == EXPIRED: # count expired warranties
             total_expired_warranties += 1
 
-        purchase_date = datetime.strptime(receipt.purchase_date, DATE_FORMAT).date() # parse purchase date into a datetime object
+        purchase_date = datetime.strptime(receipt.purchase_date, DATE_FORMAT).date() # parse purchase date into a date object
 
         year = purchase_date.year # extract year
         month = purchase_date.month # extract month
@@ -39,7 +39,7 @@ def summarize(receipts, settings, today = None):
         months[year][month - 1] += receipt.price_cents # add receipt's price to month slot
 
         category_name = receipt.category_name # read category name
-        categories[category_name] = categories.get(category_name, 0 ) + receipt.price_cents # add receipt's price to category total
+        categories[category_name] = categories.get(category_name, 0) + receipt.price_cents # add receipt's price to category total
 
     if years: # only fill if at least one receipt or year exists
         min_year = min(years) # earliest year
@@ -62,7 +62,7 @@ def summarize(receipts, settings, today = None):
     category_breakdown.sort(key = lambda category: (-category[1], category[0])) # sort in descending order (in terms of price)
 
     years = dict(sorted(years.items())) # sort year keys in ascending order and rebuild dictionary
-    months = dict(sorted(months.items())) # sort month keys in ascending order and rebuild dictionary
+    months = dict(sorted(months.items())) # sort year keys of months in ascending order and rebuild dictionary
 
     # return dashboard summary
     return {
