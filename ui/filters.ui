@@ -44,12 +44,12 @@
         <string>Category</string>
        </property>
        <property name="buddy">
-        <cstring>categoryTXT</cstring>
+        <cstring>categoryCMB</cstring>
        </property>
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QComboBox" name="categoryTXT"/>
+      <widget class="QComboBox" name="categoryCMB"/>
      </item>
      <item row="2" column="0">
       <widget class="QLabel" name="label_3">
@@ -57,12 +57,12 @@
         <string>Warranty status</string>
        </property>
        <property name="buddy">
-        <cstring>warrantyTXT</cstring>
+        <cstring>warrantyCMB</cstring>
        </property>
       </widget>
      </item>
      <item row="2" column="1">
-      <widget class="QComboBox" name="warrantyTXT"/>
+      <widget class="QComboBox" name="warrantyCMB"/>
      </item>
      <item row="3" column="0">
       <widget class="QLabel" name="label_4">
@@ -193,8 +193,8 @@
  </widget>
  <tabstops>
   <tabstop>merchantCMB</tabstop>
-  <tabstop>categoryTXT</tabstop>
-  <tabstop>warrantyTXT</tabstop>
+  <tabstop>categoryCMB</tabstop>
+  <tabstop>warrantyCMB</tabstop>
   <tabstop>returnCMB</tabstop>
   <tabstop>date_fromTXT</tabstop>
   <tabstop>date_untilTXT</tabstop>
