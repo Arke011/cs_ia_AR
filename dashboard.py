@@ -1,6 +1,8 @@
 from datetime import date, datetime
 from receipt import ACTIVE, DATE_FORMAT, EXPIRED, EXPIRING_SOON
 
+MAX_ALERTS = 10
+
 def summarize(receipts, settings, today = None):
     if today == None:
         today = date.today() # use current date if no date given
@@ -73,3 +75,31 @@ def summarize(receipts, settings, today = None):
         "months": months,
         "categories": category_breakdown,
     }
+
+def expiry_alerts(receipts, settings, today = None):
+    if today == None:
+        today = date.today() # use current date if no date given
+
+    alerts = [] # list for collecting tuples that expire soon
+
+    for receipt in receipts:
+        warranty_status, return_status = receipt.status(today, settings) # check warranty and return status
+
+        # pair status, day count, and label text so it is simpler
+        periods = (
+            (warranty_status, receipt.warranty_status, "Warranty"),
+            (return_status, receipt.return_days, "Return"),
+        )
+
+        for status, days, period_name in periods:
+            if status == EXPIRING_SOON: # only include periods that will expire soon
+                expiry = receipt.expiry_date(receipt.purchase_date, days) # calculate expiry date
+                days_left = (expiry - today).days # calculate days remaining from today
+                item = (days_left, receipt, period_name) # collect data into a tuple
+                alerts.append(item) # add tuple to list
+
+    alerts.sort(key=lambda item: (item[0], item[1].product_name.lower(), item[1].id)) # sort by time left ascending, then by name and receipt id
+
+    shown = alerts[:MAX_ALERTS] # show only the maximum allowed alerts
+    extra_count = len(alerts) - len(shown) # cout how many alerts were not shown
+    return shown, extra_count # return how many alerts are visible and how many hidden
