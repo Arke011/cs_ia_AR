@@ -2,7 +2,7 @@ from pathlib import Path
 from PyQt6 import uic
 from PyQt6.QtWidgets import QMainWindow, QMessageBox
 from search import SORT_OPTIONS
-from search import days_check
+from receipt import days_check
 
 
 class MainWindow(QMainWindow):
@@ -64,4 +64,4 @@ class MainWindow(QMainWindow):
         self.settings = self.db.get_settings(self.user_id)  # verify saved values by reloading from db
         self.show_settings()  # place setting values in settings text fields
         QMessageBox.information(self, "Settings Saved", "Settings saved")  # save successful
-        # something will need refreshing I lwk forgot I'm tired bro 💔🫩🫩
+        # do step 6 - refresh gallery and dashboard
