@@ -2,16 +2,12 @@ from PyQt6.QtCore import QCoreApplication, QStandardPaths
 from pathlib import Path
 from database import Database
 
-ORGANIZATION_NAME = "csia"
-APPLICATION_NAME = "receipify"
-DATABASE_FILENAME = "receipify.db"
-
 def get_db_path():
-    QCoreApplication.setOrganizationName(ORGANIZATION_NAME)
-    QCoreApplication.setApplicationName(APPLICATION_NAME)
+    QCoreApplication.setOrganizationName("csia")
+    QCoreApplication.setApplicationName("receipify")
 
     datapath = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation) # set path for application's data
-    return Path(datapath) / DATABASE_FILENAME # set path for the database
+    return Path(datapath) / "receipify.db" # set path for the database
 
 def main():
     dbpath = get_db_path() # get the database path
