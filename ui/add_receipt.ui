@@ -263,7 +263,7 @@
       </spacer>
      </item>
      <item>
-      <widget class="QPushButton" name="addBTN">
+      <widget class="QPushButton" name="saveBTN">
        <property name="text">
         <string>Add</string>
        </property>
@@ -291,7 +291,7 @@
   <tabstop>returnTXT</tabstop>
   <tabstop>choose_fileBTN</tabstop>
   <tabstop>remove_imageBTN</tabstop>
-  <tabstop>addBTN</tabstop>
+  <tabstop>saveBTN</tabstop>
  </tabstops>
  <resources/>
  <connections/>
