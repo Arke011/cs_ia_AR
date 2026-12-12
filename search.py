@@ -70,7 +70,7 @@ def close_match(typed_words, receipt): # decide whether receipt appears when sea
 
     return True # every word passed the checks
 
-def passes_filters(receipt, filters, today): # return true if a receipt passes every filter
+def passes_filters(receipt, filters, today, settings): # return true if a receipt passes every filter
     # read chosen filter values
     chosen_merchant = filters.get("merchant")
     chosen_category = filters.get("category")
@@ -79,7 +79,8 @@ def passes_filters(receipt, filters, today): # return true if a receipt passes e
     chosen_date_from = filters.get("date_from")
     chosen_date_until = filters.get("date_until")
 
-    warranty_status, return_status = receipt.status(today) # check the warranty/return status of the actual receipt
+    # check the warranty/return status of the actual receipt and pass settings to get the user's warning thersholds
+    warranty_status, return_status = receipt.status(today, settings)
 
     # None means a filter is off, the if statements reject the receipt if it fails a filter
     if chosen_merchant != None and receipt.merchant_name != chosen_merchant:

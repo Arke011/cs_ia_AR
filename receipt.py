@@ -101,13 +101,18 @@ class Receipt:
         
         return purchase_date + timedelta(days=days) # add the specified period (in days) to purchase date
 
-    def status(self, today = None): # find what the status of the warranty/return periods is
+    def status(self, today, settings): # find what the status of the warranty/return periods is
         if today == None:
             today = date.today() # set today as today's date to find how many days left until expiry of warranty/return
 
+        warranty_threshold = settings["warranty_warning_threshold"]
+        return_threshold = settings["return_warning_threshold"]
+
         statuses = [] # define list of statuses
 
-        for days in (self.warranty_days, self.return_days): # iterate through warranties and returns
+        for days, threshold in ((self.warranty_days, warranty_threshold), 
+                     (self.return_days, return_threshold),
+                     ): # iterate through warranties and returns
             expiry = self.expiry_date(self.purchase_date, days) # get the expiry date of the period
 
             if expiry == None:
@@ -118,7 +123,7 @@ class Receipt:
 
             if days_left < 0: # check if expiry date has already passed
                 statuses.append(EXPIRED)
-            elif days_left <= SOON_DAYS: # check if expiry date is within 30 days
+            elif days_left <= threshold: # check if expiry date is within 30 days
                 statuses.append(EXPIRING_SOON)
             else: # if expiry date has more than 30 days remaining
                 statuses.append(ACTIVE)
