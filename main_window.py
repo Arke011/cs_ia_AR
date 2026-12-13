@@ -118,8 +118,8 @@ class MainWindow(QMainWindow):
         self.deleteBTN.setEnabled(bool(self.receiptsLST.selectedItems()))
 
     def open_filters(self):
-        merchants = {i.merchant_name for i in self.receipts} # collect merchant_name into a set for each receipt
-        categories = {o.category_name for o in self.receipts} # collect category_name into a set for each receipt
+        merchants = sorted({receipt.merchant_name for receipt in self.receipts}) # collect merchant_name into a set for each receipt
+        categories = sorted({receipt.category_name for receipt in self.receipts}) # collect category_name into a set for each receipt
 
         dialog = FiltersDialog(merchants, categories, self.filters, self.sort_order) # instantiate filters dialog with current filters and sort order
 
