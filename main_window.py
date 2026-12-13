@@ -2,6 +2,7 @@ from pathlib import Path
 from PyQt6 import uic
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem
+from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
 from receipt import days_check, format_price
 
@@ -25,12 +26,13 @@ class MainWindow(QMainWindow):
         self.filters = {}  # make filters inactive
         self.sort_order = SORT_OPTIONS[0]  # default sort option
         self.receiptsLST.setSpacing(6)  # fix PyQt6 loadUi ignoring spacing bug
+        self.receiptsLST.itemSelectionChanged.connect(self.update_buttons) # connect receipt gallery so button state changes
         self.load_receipts()  # load user's receipts into self.receipts
 
         self.save_settingsBTN.clicked.connect(self.save_settings) # save settings when save_settingsBTN is clicked
         self.show_settings() # place setting values in settings text fields
 
-        self.searchTXT.textChanged.connect(self.refresh_gallery)
+        self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
 
     def _on_logout_clicked(self):
         self.logged_out = True  # logout was triggered
@@ -87,6 +89,13 @@ class MainWindow(QMainWindow):
 
             item = QListWidgetItem(receipt_text) # create a list item that holds receipt details
             item.setData(Qt.ItemDataRole.UserRole, receipt.id) # store receipt id in item for future
+
+            if receipt.image_path:
+                full_path = self.images_dir / receipt.image_path # set path for the receipt image
+                
+                if full_path.exists(): # check if receipt exists
+                    item.setIcon(QIcon(str(full_path))) # set receipt image if the receipt exists
+
             self.receiptsLST.addItem(item) # add item to the receipt gallery
 
         self.resultsLBL.setText(f"Showing {len(shown)} of {len(self.receipts)} receipts") # show how many receipts were matched
@@ -97,3 +106,10 @@ class MainWindow(QMainWindow):
             self.emptyLBL.setText('No receipts yet. Press "Add Receipt" to add one.')
         else:
             self.emptyLBL.setText("No receipts match your search.")
+
+        self.update_buttons() # update button status when refreshing gallery
+
+    def update_buttons(self):
+        # set edit/delete buttons to be active only when receipts gallery is selected
+        self.editBTN.setEnabled(bool(self.receiptsLST.selectedItems())) 
+        self.deleteBTN.setEnabled(bool(self.receiptsLST.selectedItems()))
