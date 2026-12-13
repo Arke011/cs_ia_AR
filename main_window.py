@@ -1,10 +1,11 @@
 from pathlib import Path
 from PyQt6 import uic
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
 from receipt import days_check, format_price
+from filters_window import FiltersDialog
 
 
 class MainWindow(QMainWindow):
@@ -31,6 +32,8 @@ class MainWindow(QMainWindow):
 
         self.save_settingsBTN.clicked.connect(self.save_settings) # save settings when save_settingsBTN is clicked
         self.show_settings() # place setting values in settings text fields
+
+        self.filtersBTN.clicked.connect(self.open_filters) # connect filtersBTN to open the filter window
 
         self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
 
@@ -113,3 +116,14 @@ class MainWindow(QMainWindow):
         # set edit/delete buttons to be active only when receipts gallery is selected
         self.editBTN.setEnabled(bool(self.receiptsLST.selectedItems())) 
         self.deleteBTN.setEnabled(bool(self.receiptsLST.selectedItems()))
+
+    def open_filters(self):
+        merchants = {i.merchant_name for i in self.receipts} # collect merchant_name into a set for each receipt
+        categories = {o.category_name for o in self.receipts} # collect category_name into a set for each receipt
+
+        dialog = FiltersDialog(merchants, categories, self.filters, self.sort_order) # instantiate filters dialog with current filters and sort order
+
+        if dialog.exec() == QDialog.DialogCode.Accepted: # check if filters were applied
+            self.filters = dialog.filters # store selected filters
+            self.sort_order = dialog.sort_order # store selected sort order
+            self.refresh_gallery() # refresh gallery with new filter
