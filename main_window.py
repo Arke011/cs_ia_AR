@@ -72,11 +72,12 @@ class MainWindow(QMainWindow):
         self.refresh_gallery()
 
     def refresh_gallery(self):
-        shown = search(self.receipts, self.searchTXT.text(), self.filters, self.sort_order, self.settings)
-        self.receiptsLST.clear()
+        shown = search(self.receipts, self.searchTXT.text(), self.filters, self.sort_order, self.settings) # find and sort receipts that match current search + filters
+        self.receiptsLST.clear() # clear the gallery so we can display only receipts being searched/filtered for
 
         for receipt in shown:
-            warranty, return_ = receipt.status(None, self.settings)
+            warranty, return_ = receipt.status(None, self.settings) # find warranty and return status
+            # format receipt information
             receipt_text = "\n".join([
                 f"{receipt.product_name}",
                 f"{receipt.merchant_name} · {receipt.category_name} · {receipt.purchase_date}",
@@ -84,15 +85,15 @@ class MainWindow(QMainWindow):
                 f"{format_price(receipt.price_cents)}",
             ])
 
-            item = QListWidgetItem(receipt_text)
-            item.setData(Qt.ItemDataRole.UserRole, receipt.id)
-            self.receiptsLST.addItem(item)
+            item = QListWidgetItem(receipt_text) # create a list item that holds receipt details
+            item.setData(Qt.ItemDataRole.UserRole, receipt.id) # store receipt id in item for future
+            self.receiptsLST.addItem(item) # add item to the receipt gallery
 
-        self.resultsLBL.setText(f"Showing {len(shown)} of {len(self.receipts)} receipts")
+        self.resultsLBL.setText(f"Showing {len(shown)} of {len(self.receipts)} receipts") # show how many receipts were matched
 
-        self.emptyLBL.setVisible(not shown)
+        self.emptyLBL.setVisible(not shown) # show empty message if there are no receipts
 
-        if not self.receipts:
+        if not self.receipts: # show message when there are no receipts or the search does not match any
             self.emptyLBL.setText('No receipts yet. Press "Add Receipt" to add one.')
         else:
             self.emptyLBL.setText("No receipts match your search.")
