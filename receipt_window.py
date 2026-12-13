@@ -72,3 +72,51 @@ class ReceiptDialog(QDialog):
 
             self.image_nameLBL.setText(path_to_image.name) # display image name from its path
             self.image_pathLBL.setText(str(path_to_image)) # display the path to the image file
+
+    def choose_image(self):
+        path_to_file, _uneeded = QFileDialog.getOpenFileName(self, "Choose receipt image", "", "Images (*.png *.jpg *.jpeg)") # open file explorer
+
+        if not path_to_file: # if there is no path, stop
+            return
+
+        try:
+            image_check(path_to_file) # check if the selected image is valid
+        except ValueError as error:
+            QMessageBox.warning(self, "Invalid Image", str(error)) # if an unsupported file is selected, show an error
+            return
+
+        self.image_source = path_to_file # set image source to the found path
+        self.image_removed = False # set boolean flag to false
+        self.show_image(path_to_file) # show the image from the found path
+        
+    def remove_image(self):
+        self.image_source = None # set image source to none and prepare for removing
+        self.image_removed = True # boolean flag to show that image has been removed
+        self.show_image(None) # show an empty image ("No Image")
+
+    def save(self):
+        # validate if every field has valid values or text
+        try:
+            product = text_check(self.productTXT.text(), "Product name")
+            merchant = text_check(self.merchantTXT.currentText(), "Merchant")
+            category = text_check(self.categoryTXT.currentText(), "Category")
+            price_cents = price_check(self.priceTXT.text(), "Price")
+            purchase_date = date_check(self.dateTXT.text(), "Purchase date")
+            warranty_days = days_check(self.warrantyTXT.text(), "Warranty days")
+            return_days = days_check(self.returnTXT.text(), "Return days")
+        except ValueError as error: # if the values are not valid
+            QMessageBox.warning(self, "Invalid receipt", str(error)) # display error that the receipt is invalid
+            return
+
+        # store the receipt values when saving, so they can be used later
+        self.values = {
+            "product_name": product,
+            "merchant_name": merchant,
+            "category_name": category,
+            "price_cents": price_cents,
+            "purchase_date": purchase_date,
+            "warranty_days": warranty_days,
+            "return_days": return_days,
+        }
+
+        self.accept() # close the dialog
