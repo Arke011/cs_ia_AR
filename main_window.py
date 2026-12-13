@@ -1,8 +1,9 @@
 from pathlib import Path
 from PyQt6 import uic
-from PyQt6.QtWidgets import QMainWindow, QMessageBox
-from search import SORT_OPTIONS
-from receipt import days_check
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem
+from search import SORT_OPTIONS, search
+from receipt import days_check, format_price
 
 
 class MainWindow(QMainWindow):
@@ -29,12 +30,15 @@ class MainWindow(QMainWindow):
         self.save_settingsBTN.clicked.connect(self.save_settings) # save settings when save_settingsBTN is clicked
         self.show_settings() # place setting values in settings text fields
 
+        self.searchTXT.textChanged.connect(self.refresh_gallery)
+
     def _on_logout_clicked(self):
         self.logged_out = True  # logout was triggered
         self.close()  # close MainWindow
 
     def load_receipts(self):
         self.receipts = self.db.receipts(self.user_id)  # store user's receipts
+        self.refresh_gallery()
 
     def show_settings(self): # show current setting values in the corresponding setting text fields
         self.default_warrantyTXT.setText(str(self.settings["default_warranty_days"]))
@@ -64,4 +68,31 @@ class MainWindow(QMainWindow):
         self.settings = self.db.get_settings(self.user_id)  # verify saved values by reloading from db
         self.show_settings()  # place setting values in settings text fields
         QMessageBox.information(self, "Settings Saved", "Settings saved")  # save successful
-        # do step 6 - refresh gallery and dashboard
+
+        self.refresh_gallery()
+
+    def refresh_gallery(self):
+        shown = search(self.receipts, self.searchTXT.text(), self.filters, self.sort_order, self.settings)
+        self.receiptsLST.clear()
+
+        for receipt in shown:
+            warranty, return_ = receipt.status(None, self.settings)
+            receipt_text = "\n".join([
+                f"{receipt.product_name}",
+                f"{receipt.merchant_name} · {receipt.category_name} · {receipt.purchase_date}",
+                f"Warranty: {warranty} · Return: {return_}",
+                f"{format_price(receipt.price_cents)}",
+            ])
+
+            item = QListWidgetItem(receipt_text)
+            item.setData(Qt.ItemDataRole.UserRole, receipt.id)
+            self.receiptsLST.addItem(item)
+
+        self.resultsLBL.setText(f"Showing {len(shown)} of {len(self.receipts)} receipts")
+
+        self.emptyLBL.setVisible(not shown)
+
+        if not self.receipts:
+            self.emptyLBL.setText('No receipts yet. Press "Add Receipt" to add one.')
+        else:
+            self.emptyLBL.setText("No receipts match your search.")
