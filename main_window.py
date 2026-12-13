@@ -49,6 +49,8 @@ class MainWindow(QMainWindow):
         self.exportLST.itemChanged.connect(self.update_selection) # update selection when a checkbox changes
         self.select_allBTN.clicked.connect(self.select_all) # select all receipts
         self.select_noneBTN.clicked.connect(self.select_none) # uncheck all receipts
+        self.export_csvBTN.clicked.connect(self.export_csv_file) # trigger export csv function when button is clicked
+        self.export_jsonBTN.clicked.connect(self.export_json_file) # trigger export json function when button is clicked
 
         self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
 
@@ -398,3 +400,39 @@ class MainWindow(QMainWindow):
     def select_none(self):
         for i in range(self.exportLST.count()): # iterate through the export list
             self.exportLST.item(i).setCheckState(Qt.CheckState.Unchecked) # set every checkbox to unchecked
+
+    def export_csv_file(self):
+        receipts = self.checked_receipts() # only export receipts that are checked
+
+        # open a save as dialog with title, default filename and file extension
+        path, _uneeded_ = QFileDialog.getSaveFileName(self, "Export CSV", "receipts.csv", "CSV files (*.csv)")
+
+        if not path:
+            return # user cancelled the export
+
+        try:
+            export_csv(receipts, path, self.settings) # attempt to export the csv file to the path
+        except OSError as error:
+            QMessageBox.warning(self, "Export Error", str(error)) # show error message if export fails
+            return # stop the export
+
+        QMessageBox.information(self, "Export complete", f"Exported {len(receipts)} receipts.") # show that the export was completed if successful
+
+    def export_json_file(self):
+            receipts = self.checked_receipts() # only export receipts that are checked
+    
+            # open a save as dialog with title, default filename and file extension
+            path, _uneeded_ = QFileDialog.getSaveFileName(self, "Export JSON", "receipts.json", "JSON files (*.json)")
+    
+            if not path:
+                return # user cancelled the export
+    
+            try:
+                export_json(receipts, path, self.settings) # attempt to export the csv file to the path
+            except OSError as error:
+                QMessageBox.warning(self, "Export Error", str(error)) # show error message if export fails
+                return # stop the export
+    
+            QMessageBox.information(self, "Export complete", f"Exported {len(receipts)} receipts.") # show that the export was completed if successful
+
+        
