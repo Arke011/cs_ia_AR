@@ -39,4 +39,4 @@ class LoginDialog(QDialog):
         dialog = CreateAccountDialog(self.db)  # instantiate sign up dialog with shared db
         if dialog.exec() == QDialog.DialogCode.Accepted:  # check if new account was created
             self.user = dialog.user  # copy created user record onto LoginDialog
-            self.accept()  # skip login and open MainWindow
+            self.accept()  # close dialog
