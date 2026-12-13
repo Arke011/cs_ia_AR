@@ -1,7 +1,7 @@
 from pathlib import Path
 from PyQt6 import uic
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
 from receipt import days_check, format_price
@@ -9,6 +9,7 @@ from receipt_window import ReceiptDialog
 from filters_window import FiltersDialog
 from images import save_image, delete_image
 import sqlite3
+from dashboard import summarize, expiry_alerts
 
 
 class MainWindow(QMainWindow):
@@ -42,6 +43,8 @@ class MainWindow(QMainWindow):
         self.receiptsLST.itemDoubleClicked.connect(self.edit_receipt) # edit receipt when double clicked
         self.filtersBTN.clicked.connect(self.open_filters) # connect filtersBTN to open the filter window
 
+        self.periodCMB.currentTextChanged.connect(self.draw_chart) # update chart when selected period changes
+
         self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
 
     def _on_logout_clicked(self):
@@ -50,7 +53,8 @@ class MainWindow(QMainWindow):
 
     def load_receipts(self):
         self.receipts = self.db.receipts(self.user_id)  # store user's receipts
-        self.refresh_gallery()
+        self.refresh_gallery() # update user receipt gallery
+        self.refresh_dashboard() # update user statistics in dashboard
 
     def show_settings(self): # show current setting values in the corresponding setting text fields
         self.default_warrantyTXT.setText(str(self.settings["default_warranty_days"]))
@@ -81,7 +85,8 @@ class MainWindow(QMainWindow):
         self.show_settings()  # place setting values in settings text fields
         QMessageBox.information(self, "Settings Saved", "Settings saved")  # save successful
 
-        self.refresh_gallery()
+        self.refresh_gallery() # update user receipt gallery
+        self.refresh_dashboard() # update user dashboard
 
     def refresh_gallery(self):
         shown = search(self.receipts, self.searchTXT.text(), self.filters, self.sort_order, self.settings) # find and sort receipts that match current search + filters
@@ -258,4 +263,60 @@ class MainWindow(QMainWindow):
 
         self.load_receipts() # reload receipts from teh database
 
+    def fill_periods(self):
+        old = self.periodCMB.currentText() # store currently selected period
+        self.periodCMB.blockSignals(True) # stop chart from refreshing while adding years
 
+        self.periodCMB.clear() # clear previous periods
+        self.periodCMB.addItem("All years")
+        self.periodCMB.addItems([str(year) for year in self.summary["years"]]) # convert years to strings and add them to combo box
+
+        self.periodCMB.setCurrentText(old) # restore chosen period
+        self.periodCMB.blockSignals(False) # enable signals again
+
+        self.draw_chart() # refresh chart
+
+    def refresh_dashboard(self):
+        self.summary = summarize(self.receipts, self.settings) # calculate user receipt statistics
+
+        # show total spending, active and expired warranties
+        self.totalLBL.setText(format_price(self.summary["total"]))
+        self.activeLBL.setText(str(self.summary["active_warranties"]))
+        self.expiredLBL.setText(str(self.summary["expired_warranties"]))
+
+        self.fill_periods() # fill period combo box
+        self.show_categories() # show spending per category
+        self.show_alerts() # show upcoming expiry dates
+
+    def clear_layout(self, layout):
+        while layout.count(): # repeat until layout is empty
+            item = layout.takeAt(0) # remove first item
+            if item.widget() != None:
+                item.widget().deleteLater() # delete the widget
+
+    def draw_chart(self):
+        self.clear_layout(self.chart_layout) # clear any previous chart
+
+        if self.periodCMB.currentText() == "All years":
+            values = list(self.summary["years"].values()) # calculate spending per year
+            labels = [str(year) for year in self.summary["years"]] # turn years into strings
+        else:
+            year = int(self.periodCMB.currentText()) # get selected year
+            values = self.summary["months"][year] # get monthly spending for selected year
+            labels = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec") # year labels
+
+        highest_bar = max(values, default = 0) # find the highest spending
+
+        if highest_bar == 0:
+            highest_bar = 1 # the bar cannot have range from 0 to 0, so set to 1
+
+        for column, value in enumerate(values): # get the column's number and its spending
+            bar = QProgressBar() # create a progress bar
+            bar.setOrientation(Qt.Orientation.Vertical) # make the bar vertical
+            bar.setRange(0, highest_bar) # set the range in terms of highest spending
+            bar.setValue(value) # set the height of the bar
+            bar.setTextVisible(False) # hide the bar's text for clarity
+            bar.setToolTip(format_price(value)) # show spending when hovering over bar
+
+            self.chart_layout.addWidget(bar, 0, column) # add bar to first row
+            self.chart_layout.addWidget(QLabel(labels[column]), 1, column) # add label below the bar
