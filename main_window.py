@@ -419,20 +419,20 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "Export complete", f"Exported {len(receipts)} receipts.") # show that the export was completed if successful
 
     def export_json_file(self):
-            receipts = self.checked_receipts() # only export receipts that are checked
+        receipts = self.checked_receipts() # only export receipts that are checked
     
-            # open a save as dialog with title, default filename and file extension
-            path, _uneeded_ = QFileDialog.getSaveFileName(self, "Export JSON", "receipts.json", "JSON files (*.json)")
+        # open a save as dialog with title, default filename and file extension
+        path, _uneeded_ = QFileDialog.getSaveFileName(self, "Export JSON", "receipts.json", "JSON files (*.json)")
     
-            if not path:
-                return # user cancelled the export
+        if not path:
+            return # user cancelled the export
     
-            try:
-                export_json(receipts, path, self.settings) # attempt to export the csv file to the path
-            except OSError as error:
-                QMessageBox.warning(self, "Export Error", str(error)) # show error message if export fails
-                return # stop the export
+        try:
+            export_json(receipts, path, self.settings) # attempt to export the json file to the path
+        except OSError as error:
+            QMessageBox.warning(self, "Export Error", str(error)) # show error message if export fails
+            return # stop the export
     
-            QMessageBox.information(self, "Export complete", f"Exported {len(receipts)} receipts.") # show that the export was completed if successful
+        QMessageBox.information(self, "Export complete", f"Exported {len(receipts)} receipts.") # show that the export was completed if successful
 
         
