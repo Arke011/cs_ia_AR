@@ -5,7 +5,10 @@ from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
 from receipt import days_check, format_price
+from receipt_window import ReceiptDialog
 from filters_window import FiltersDialog
+from images import save_image, delete_image
+import sqlite3
 
 
 class MainWindow(QMainWindow):
@@ -33,6 +36,7 @@ class MainWindow(QMainWindow):
         self.save_settingsBTN.clicked.connect(self.save_settings) # save settings when save_settingsBTN is clicked
         self.show_settings() # place setting values in settings text fields
 
+        self.addBTN.clicked.connect(self.add_receipt) # open receipt dialog when addBTN is clicked
         self.filtersBTN.clicked.connect(self.open_filters) # connect filtersBTN to open the filter window
 
         self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
@@ -117,9 +121,14 @@ class MainWindow(QMainWindow):
         self.editBTN.setEnabled(bool(self.receiptsLST.selectedItems())) 
         self.deleteBTN.setEnabled(bool(self.receiptsLST.selectedItems()))
 
-    def open_filters(self):
+    def name_lists(self):
         merchants = sorted({receipt.merchant_name for receipt in self.receipts}) # collect merchant_name into a set for each receipt
         categories = sorted({receipt.category_name for receipt in self.receipts}) # collect category_name into a set for each receipt
+    
+        return merchants, categories
+
+    def open_filters(self):
+        merchants, categories = self.name_lists() # get values from function above
 
         dialog = FiltersDialog(merchants, categories, self.filters, self.sort_order) # instantiate filters dialog with current filters and sort order
 
@@ -127,3 +136,54 @@ class MainWindow(QMainWindow):
             self.filters = dialog.filters # store selected filters
             self.sort_order = dialog.sort_order # store selected sort order
             self.refresh_gallery() # refresh gallery with new filter
+
+    def selected_receipt(self):
+        if not self.receiptsLST.selectedItems():
+            return None
+        else:
+            selected_items = self.receiptsLST.selectedItems() # return list of the selected rows
+
+        receipt_id = selected_items[0].data(Qt.ItemDataRole.UserRole) # read the receipt.id from a hidden label :)
+
+        for receipt in self.receipts:
+            if receipt.id == receipt_id: # if a receipt's id matches receipt_id, return the receipt object
+                return receipt
+
+        return None # return none if nothing matches
+
+    def add_receipt(self):
+        merchants, categories = self.name_lists() # get values from function
+
+        dialog = ReceiptDialog(merchants, categories, self.settings, self.images_dir)  # instantiate receipt dialog
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return # stop if the user cancelled
+
+        image_name = None # there is no image when initially adding a receipt
+
+        if dialog.image_source: # user chooses file
+            try:
+                image_name = save_image(dialog.image_source, self.images_dir) # copy the file into the images folder of the application
+            except (OSError, ValueError) as error:
+                QMessageBox.warning(self, "Image Error", str(error)) # show error message if file copy fails
+                return
+
+        try: # try to add the receipt to the database
+            self.db.add_receipt(
+                self.user_id,
+                dialog.values["product_name"],
+                dialog.values["merchant_name"],
+                dialog.values["category_name"],
+                dialog.values["price_cents"],
+                dialog.values["purchase_date"],
+                dialog.values["warranty_days"],
+                dialog.values["return_days"],
+                image_name,
+            )
+        except sqlite3.Error as error: # catch SQL error
+            delete_image(image_name, self.images_dir) # delete image if receipt was not saved
+            QMessageBox.warning(self, "Database Error", str(error)) # show error mesage
+
+            return
+
+        self.load_receipts() # reload receipts from the database
+        
