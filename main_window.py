@@ -1,7 +1,7 @@
 from pathlib import Path
 from PyQt6 import uic
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
 from receipt import days_check, format_price
@@ -10,6 +10,7 @@ from filters_window import FiltersDialog
 from images import save_image, delete_image
 import sqlite3
 from dashboard import summarize, expiry_alerts
+from export import export_csv, export_json
 
 
 class MainWindow(QMainWindow):
@@ -45,6 +46,10 @@ class MainWindow(QMainWindow):
 
         self.periodCMB.currentTextChanged.connect(self.draw_chart) # update chart when selected period changes
 
+        self.exportLST.itemChanged.connect(self.update_selection) # update selection when a checkbox changes
+        self.select_allBTN.clicked.connect(self.select_all) # select all receipts
+        self.select_noneBTN.clicked.connect(self.select_none) # uncheck all receipts
+
         self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
 
     def _on_logout_clicked(self):
@@ -55,6 +60,7 @@ class MainWindow(QMainWindow):
         self.receipts = self.db.receipts(self.user_id)  # store user's receipts
         self.refresh_gallery() # update user receipt gallery
         self.refresh_dashboard() # update user statistics in dashboard
+        self.fill_export_list() # fill the export list with receipts
 
     def show_settings(self): # show current setting values in the corresponding setting text fields
         self.default_warrantyTXT.setText(str(self.settings["default_warranty_days"]))
@@ -360,3 +366,35 @@ class MainWindow(QMainWindow):
 
         self.no_alertsLBL.setVisible(not shown) # show empty message if there are no alerts
         self.alertsLST.setVisible(bool(shown)) # show list only if there are alerts
+
+    def fill_export_list(self):
+        self.exportLST.clear() # clear the export list
+
+        for receipt in self.receipts:
+            item = QListWidgetItem(f"{receipt.product_name} · {receipt.merchant_name} · {receipt.purchase_date}") # create a row for each receipt
+            item.setCheckState(Qt.CheckState.Checked) # give each row a checked checkbox by default
+            self.exportLST.addItem(item) # add an item to the export list
+
+        self.update_selection()
+
+    def checked_receipts(self):
+        checked = [] # store checked receipts
+        for i in range(self.exportLST.count()): # iterate through the export list
+            if self.exportLST.item(i).checkState() == Qt.CheckState.Checked: # check if a receipt's checkbox is ticked
+                checked.append(self.receipts[i]) # add receipt to checked list
+
+        return checked
+
+    def update_selection(self):
+        checked = self.checked_receipts() # count how many receipts are checked
+        self.selectionLBL.setText(f"{len(checked)} of {len(self.receipts)} selected") # set the text of the selection label
+        self.export_csvBTN.setEnabled(bool(checked)) # enable export to .csv button
+        self.export_jsonBTN.setEnabled(bool(checked)) # enable export to .json button
+
+    def select_all(self):
+        for i in range(self.exportLST.count()): # iterate through the export list
+            self.exportLST.item(i).setCheckState(Qt.CheckState.Checked) # set every checkbox to checked
+
+    def select_none(self):
+        for i in range(self.exportLST.count()): # iterate through the export list
+            self.exportLST.item(i).setCheckState(Qt.CheckState.Unchecked) # set every checkbox to unchecked
