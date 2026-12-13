@@ -38,6 +38,7 @@ class MainWindow(QMainWindow):
 
         self.addBTN.clicked.connect(self.add_receipt) # open receipt dialog when addBTN is clicked
         self.editBTN.clicked.connect(self.edit_receipt) # edit selected receipt when editBTN is clicked
+        self.deleteBTN.clicked.connect(self.delete_receipt) # delete selected receipt when deleteBTN is clicked
         self.receiptsLST.itemDoubleClicked.connect(self.edit_receipt) # edit receipt when double clicked
         self.filtersBTN.clicked.connect(self.open_filters) # connect filtersBTN to open the filter window
 
@@ -239,3 +240,22 @@ class MainWindow(QMainWindow):
             delete_image(receipt.image_path, self.images_dir) # delete old image after updating receipt
 
         self.load_receipts() # reload receipts from the database
+
+    def delete_receipt(self):
+        receipt = self.selected_receipt()
+        
+        if not receipt: # if there is no selected receipt, do nothing
+            return
+
+        # warn the user before deleting a receipt
+        result = QMessageBox.question(self, "Delete receipt", f"Delete {receipt.product_name}? This action cannot be undone.")
+
+        if result != QMessageBox.StandardButton.Yes:
+            return
+        else:
+            self.db.delete_receipt(self.user_id, receipt.id) # delete the receipt record
+            delete_image(receipt.image_path, self.images_dir) # delete the receipt's image
+
+        self.load_receipts() # reload receipts from teh database
+
+
