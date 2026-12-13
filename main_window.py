@@ -320,3 +320,43 @@ class MainWindow(QMainWindow):
 
             self.chart_layout.addWidget(bar, 0, column) # add bar to first row
             self.chart_layout.addWidget(QLabel(labels[column]), 1, column) # add label below the bar
+
+    def show_categories(self):
+        self.clear_layout(self.category_layout) # clear previous category statistics
+
+        for name, cents, percent in self.summary["categories"]:
+            # show category name, total spending and percentage to 1 decimal place
+            self.category_layout.addWidget(QLabel(f"{name}: {format_price(cents)} ({percent:.1f}%)"))
+
+            bar = QProgressBar() # create progress bar
+            bar.setRange(0, 100) # set the percentage range
+            bar.setValue(round(percent)) # round the percentage to an integer
+            bar.setTextVisible(False) # hide the percentage drawn on the bar
+
+            self.category_layout.addWidget(bar) # add the bar below category name
+
+        self.category_layout.addStretch() # push everything to the top
+
+    def show_alerts(self):
+        shown, extra = expiry_alerts(self.receipts, self.settings) # get expiry alerts and number of remaining alerts
+        self.alertsLST.clear() # clear previous alerts
+
+        for days_left, receipt, period_name in shown:
+            # calculate when warranty or return period expires
+            if days_left == 0:
+                when = "today"
+            elif days_left == 1:
+                when = "in 1 day"
+            else:
+                when = f"in {days_left} days"
+
+            self.alertsLST.addItem(f"{receipt.product_name}: {period_name} ends {when}") # add alert to list
+
+        if extra > 0:
+            self.moreLBL.setText(f"…and {extra} more") # show number of remaining alerts
+            self.moreLBL.setVisible(True) # make the label visible
+        else:
+            self.moreLBL.setVisible(False) # hide label if all alerts are shown
+
+        self.no_alertsLBL.setVisible(not shown) # show empty message if there are no alerts
+        self.alertsLST.setVisible(bool(shown)) # show list only if there are alerts
