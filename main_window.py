@@ -37,6 +37,8 @@ class MainWindow(QMainWindow):
         self.show_settings() # place setting values in settings text fields
 
         self.addBTN.clicked.connect(self.add_receipt) # open receipt dialog when addBTN is clicked
+        self.editBTN.clicked.connect(self.edit_receipt) # edit selected receipt when editBTN is clicked
+        self.receiptsLST.itemDoubleClicked.connect(self.edit_receipt) # edit receipt when double clicked
         self.filtersBTN.clicked.connect(self.open_filters) # connect filtersBTN to open the filter window
 
         self.searchTXT.textChanged.connect(self.refresh_gallery) # refresh gallery when something is typed in the search text field
@@ -186,4 +188,54 @@ class MainWindow(QMainWindow):
             return
 
         self.load_receipts() # reload receipts from the database
-        
+
+    def edit_receipt(self):
+        receipt = self.selected_receipt()
+
+        if not receipt: # if there is no selected receipt, do nothing
+            return
+
+        merchants, categories = self.name_lists() # get values from function
+
+        dialog = ReceiptDialog(merchants, categories, self.settings, self.images_dir, receipt)  # instantiate receipt dialog
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return # stop if the user cancelled
+
+        if dialog.image_source: # user chooses image
+            try:
+                new_name = save_image(dialog.image_source, self.images_dir) # copy the file into the images folder of the application
+            except (OSError, ValueError) as error:
+                QMessageBox.warning(self, "Image Error", str(error)) # show error message if file copy fails
+                return
+        elif dialog.image_removed: # user removes image
+            new_name = None
+        else:
+            new_name = receipt.image_path # keep current image
+
+        try:
+            ok = self.db.update_receipt(
+                self.user_id,
+                receipt.id,
+                dialog.values["product_name"],
+                dialog.values["merchant_name"],
+                dialog.values["category_name"],
+                dialog.values["price_cents"],
+                dialog.values["purchase_date"],
+                dialog.values["warranty_days"],
+                dialog.values["return_days"],
+                new_name,
+            )
+        except sqlite3.Error: # catch SQL error
+            ok = False
+
+        if not ok:
+            if dialog.image_source:
+                delete_image(new_name, self.images_dir) # delete new image if receipt was not updated
+            QMessageBox.warning(self, "Database Error", "Could not update receipt.")
+            return
+
+        if new_name != receipt.image_path:
+            delete_image(receipt.image_path, self.images_dir) # delete old image after updating receipt
+
+        self.load_receipts() # reload receipts from the database
