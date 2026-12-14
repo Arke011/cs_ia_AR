@@ -17,7 +17,7 @@ class MainWindow(QMainWindow):
     def __init__(self, db, user, images_dir):  # initialize with database, authenticated user, and image folder path
         super().__init__()  # run the constructor so the window is set up
 
-        uic.loadUi(Path(__file__).parent / "ui" / "main.ui", self)  # load the ui
+        uic.loadUi(Path(__file__).parent.parent / "ui" / "main.ui", self)  # load the ui
 
         self.db = db  # save database reference
         self.user = user  # store user info

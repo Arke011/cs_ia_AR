@@ -11,7 +11,7 @@ class FiltersDialog(QDialog):
     def __init__(self, merchants, categories, filters, sort_order): # initialize dialog with current filters and sort order
         super().__init__() # run the constructor so the window is set up
         
-        uic.loadUi(Path(__file__).parent / "ui" / "filters.ui", self) # load the ui
+        uic.loadUi(Path(__file__).parent.parent / "ui" / "filters.ui", self) # load the ui
         
 
         # add All to filter combo boxes

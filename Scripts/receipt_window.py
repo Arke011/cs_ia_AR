@@ -14,9 +14,9 @@ class ReceiptDialog(QDialog):
         self.images_dir = Path(images_dir) # find the path to the image directory
         
         if receipt == None:
-            uic.loadUi(Path(__file__).parent / "ui" / "add_receipt.ui", self) # load add receipt ui if there is no receipt
+            uic.loadUi(Path(__file__).parent.parent / "ui" / "add_receipt.ui", self) # load add receipt ui if there is no receipt
         else:
-            uic.loadUi(Path(__file__).parent / "ui" / "edit_receipt.ui", self) # else load edit receipt
+            uic.loadUi(Path(__file__).parent.parent / "ui" / "edit_receipt.ui", self) # else load edit receipt
 
         self.merchantTXT.addItems(merchants) # give merchant options in the combo box
         self.categoryTXT.addItems(categories) # give category options in the combo box

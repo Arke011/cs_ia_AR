@@ -7,7 +7,7 @@ class CreateAccountDialog(QDialog):
     def __init__(self, db): # initialize dialog with database connection
         super().__init__() # run the constructor so the window is set up
 
-        uic.loadUi(Path(__file__).parent / "ui" / "create_account.ui", self) # load the ui
+        uic.loadUi(Path(__file__).parent.parent / "ui" / "create_account.ui", self) # load the ui
 
         self.db = db # save database reference
         self.errorLBL.setText("") # make sure error label is empty
