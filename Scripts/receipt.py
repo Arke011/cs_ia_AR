@@ -47,6 +47,27 @@ def format_price(cents):
 
     return f"{CURRENCY} {euros_format}.{cents_}"
 
+def format_short_price(cents):
+    # calculate the number of euros (add 50 cents before integer division to round to the nearest whole euro)
+    euros = (cents + 50) // CENTS_PER_UNIT
+
+    if euros < 1000:
+        return f"€{euros}"  # return euros without k sign for thousands
+    if euros >= 10000:
+        # calculate the number of thousands (add 500 euros before integer division to round to the nearest thousand)
+        thousands = (euros + 500) // 1000
+        return f"€{thousands}k"  # return euros with k sign for thousands
+    else:  # if euros between 1000 and 9999
+        # round euros to the nearest hundred (add 50 euros before integer division to round to the nearest hundred)
+        hundreds = (euros + 50) // 100 # round eurors to the nearest hundred
+        whole = hundreds // 10 # calculate the whole number of thousands
+        tenth = hundreds % 10 # calculate the remaining hundreds
+
+    if tenth == 0: # check if there is no decimal point left over
+        return f"€{whole}k" # do not show the 0 if the result is something like 10.0
+    
+    return f"€{whole}.{tenth}k" # display the number
+        
 def format_status(status, days_left):
     if status == NO_PERIOD or days_left is None: # check if there is no warranty/return period
         return "ℹ️ No period"
