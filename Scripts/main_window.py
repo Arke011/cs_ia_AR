@@ -1,4 +1,4 @@
-from pathlib import Path
+from paths import UI_DIR
 from PyQt6 import uic
 from PyQt6.QtCore import Qt, QEvent, QRect
 from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog
@@ -9,7 +9,7 @@ from receipt_window import ReceiptDialog
 from filters_window import FiltersDialog
 from images import save_image, delete_image
 import sqlite3
-from dashboard import summarize, expiry_alerts
+from dashboard import summarize, expiry_alerts, format_alert
 from export import export_csv, export_json
 from image_viewer import ImageViewer
 
@@ -18,7 +18,7 @@ class MainWindow(QMainWindow):
     def __init__(self, db, user, images_dir):  # initialize with database, authenticated user, and image folder path
         super().__init__()  # run the constructor so the window is set up
 
-        uic.loadUi(Path(__file__).parent.parent / "ui" / "main.ui", self)  # load the ui
+        uic.loadUi(UI_DIR / "main.ui", self)  # load the ui
 
         self.db = db  # save database reference
         self.user = user  # store user info
@@ -389,20 +389,29 @@ class MainWindow(QMainWindow):
 
         self.category_layout.addStretch() # push everything to the top
 
+    def show_login_alert(self):
+        shown, extra = expiry_alerts(self.receipts, self.settings) # find warranties and return periods expiring soon
+        if not shown:
+            return # skip the popup if there are no alerts
+
+        lines = [] # create an empty list for the formatted alerts
+
+        for days_left, receipt, period_name in shown:
+            alert = format_alert(days_left, receipt, period_name) # format the expiry alert
+            lines.append(alert) # add the formatted alert to the list
+
+        if extra > 0:
+            lines.append(f"…and {extra} more. See the Dashboard tab.") # show how many alerts did not fit
+
+        QMessageBox.warning(self, "Expiring soon", "\n".join(lines)) # show the alerts after login
+
     def show_alerts(self):
         shown, extra = expiry_alerts(self.receipts, self.settings) # get expiry alerts and number of remaining alerts
         self.alertsLST.clear() # clear previous alerts
 
         for days_left, receipt, period_name in shown:
-            # calculate when warranty or return period expires
-            if days_left == 0:
-                when = "today"
-            elif days_left == 1:
-                when = "in 1 day"
-            else:
-                when = f"in {days_left} days"
-
-            self.alertsLST.addItem(f"{receipt.product_name}: {period_name} ends {when}") # add alert to list
+            alert = format_alert(days_left, receipt, period_name) # format the expiry alert
+            self.alertsLST.addItem(alert) # add the formatted alert to the list
 
         if extra > 0:
             self.moreLBL.setText(f"…and {extra} more") # show number of remaining alerts

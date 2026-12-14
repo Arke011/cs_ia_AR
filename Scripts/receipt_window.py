@@ -4,6 +4,7 @@ from PyQt6.QtGui import QPixmap
 from datetime import date
 from PyQt6 import uic
 from pathlib import Path
+from paths import UI_DIR
 from receipt import text_check, price_check, date_check, days_check, price_text
 from images import image_check, convert_heic
 from image_viewer import ImageViewer
@@ -16,9 +17,9 @@ class ReceiptDialog(QDialog):
         self.images_dir = Path(images_dir) # find the path to the image directory
         
         if receipt == None:
-            uic.loadUi(Path(__file__).parent.parent / "ui" / "add_receipt.ui", self) # load add receipt ui if there is no receipt
+            uic.loadUi(UI_DIR / "add_receipt.ui", self) # load add receipt ui if there is no receipt
         else:
-            uic.loadUi(Path(__file__).parent.parent / "ui" / "edit_receipt.ui", self) # else load edit receipt
+            uic.loadUi(UI_DIR / "edit_receipt.ui", self) # else load edit receipt
 
         self.merchantTXT.addItems(merchants) # give merchant options in the combo box
         self.categoryTXT.addItems(categories) # give category options in the combo box

@@ -3,6 +3,17 @@ from receipt import ACTIVE, DATE_FORMAT, EXPIRED, EXPIRING_SOON
 
 MAX_ALERTS = 8
 
+def format_alert(days_left, receipt, period_name):
+    # calculate when the warranty or return period expires
+    if days_left == 0:
+        when = "today"
+    elif days_left == 1:
+        when = "in 1 day"
+    else:
+        when = f"in {days_left} days"
+
+    return f"{receipt.product_name}: {period_name} ends {when}" # use the same text in the dashboard and login alert
+
 def summarize(receipts, settings, today = None):
     if today == None:
         today = date.today() # use current date if no date given
@@ -93,8 +104,7 @@ def expiry_alerts(receipts, settings, today = None):
 
         for status, days, period_name in periods:
             if status == EXPIRING_SOON: # only include periods that will expire soon
-                expiry = receipt.expiry_date(receipt.purchase_date, days) # calculate expiry date
-                days_left = (expiry - today).days # calculate days remaining from today
+                days_left = receipt.days_remaining(days, today) # calculate days remaining until expiry
                 item = (days_left, receipt, period_name) # collect data into a tuple
                 alerts.append(item) # add tuple to list
 

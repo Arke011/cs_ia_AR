@@ -7,3 +7,7 @@
 
 #ignore pycache:
 __pycache__/
+.pytest_cache/
+/build/
+/dist/
+/Receipify.spec

@@ -1,4 +1,4 @@
-from pathlib import Path
+from paths import UI_DIR
 from PyQt6 import uic
 from PyQt6.QtWidgets import QDialog
 from login import username_check, password_check
@@ -7,7 +7,7 @@ class CreateAccountDialog(QDialog):
     def __init__(self, db): # initialize dialog with database connection
         super().__init__() # run the constructor so the window is set up
 
-        uic.loadUi(Path(__file__).parent.parent / "ui" / "create_account.ui", self) # load the ui
+        uic.loadUi(UI_DIR / "create_account.ui", self) # load the ui
 
         self.db = db # save database reference
         self.errorLBL.setText("") # make sure error label is empty

@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QDialog
 from PyQt6 import uic
-from pathlib import Path
+from paths import UI_DIR
 from datetime import date
 from receipt import date_check, STATUSES
 from search import SORT_OPTIONS
@@ -11,7 +11,7 @@ class FiltersDialog(QDialog):
     def __init__(self, merchants, categories, filters, sort_order): # initialize dialog with current filters and sort order
         super().__init__() # run the constructor so the window is set up
         
-        uic.loadUi(Path(__file__).parent.parent / "ui" / "filters.ui", self) # load the ui
+        uic.loadUi(UI_DIR / "filters.ui", self) # load the ui
         
 
         # add All to filter combo boxes

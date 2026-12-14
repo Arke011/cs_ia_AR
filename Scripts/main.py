@@ -28,6 +28,7 @@ def main():
 
         window = MainWindow(db, login.user, images_dir)  # create main window with db, user, and images path
         window.show()  # show the main window
+        window.show_login_alert() # show upcoming expiry dates once after logging in
         app.exec()  # run Qt event loop until MainWindow closes
 
         if not window.logged_out:  # stop if user closed window normally

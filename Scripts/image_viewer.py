@@ -2,13 +2,13 @@ from PyQt6.QtWidgets import QDialog
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtCore import Qt
 from PyQt6 import uic
-from pathlib import Path
+from paths import UI_DIR
 
 class ImageViewer(QDialog):
     def __init__(self, image_path, parent = None): # initialize dialog with path to the receipt image
         super().__init__(parent) # run the constructor so the window is set up
             
-        uic.loadUi(Path(__file__).parent.parent / "ui" / "receipt_image.ui", self) # load the ui
+        uic.loadUi(UI_DIR / "receipt_image.ui", self) # load the ui
 
         self.original_image = QPixmap(str(image_path)) # read the receipt image and store it as image object
 
