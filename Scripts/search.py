@@ -1,4 +1,4 @@
-from receipt import Receipt, price_check
+from cs_ia_AR.Scripts.receipt import Receipt, price_check
 
 SHORT_WORD = 4
 LONG_WORD = 8

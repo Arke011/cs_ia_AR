@@ -4,8 +4,8 @@ from PyQt6.QtGui import QPixmap
 from datetime import date
 from PyQt6 import uic
 from pathlib import Path
-from receipt import text_check, price_check, date_check, days_check, price_text
-from images import image_check
+from cs_ia_AR.Scripts.receipt import text_check, price_check, date_check, days_check, price_text
+from cs_ia_AR.Scripts.images import image_check
 
 class ReceiptDialog(QDialog):
     def __init__(self, merchants, categories, settings, images_dir, receipt = None):

@@ -2,8 +2,8 @@ from PyQt6.QtWidgets import QDialog
 from PyQt6 import uic
 from pathlib import Path
 from datetime import date
-from receipt import date_check, STATUSES
-from search import SORT_OPTIONS
+from cs_ia_AR.Scripts.receipt import date_check, STATUSES
+from cs_ia_AR.Scripts.search import SORT_OPTIONS
 
 ALL = "All" # used for combo box, means receipt filters are off
 

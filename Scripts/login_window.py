@@ -1,7 +1,7 @@
 from PyQt6.QtWidgets import QDialog
 from PyQt6 import uic
 from pathlib import Path
-from create_account_window import CreateAccountDialog
+from cs_ia_AR.Scripts.create_account_window import CreateAccountDialog
 
 class LoginDialog(QDialog):
     def __init__(self, db): # initialize dialog with database connection

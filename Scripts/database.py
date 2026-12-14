@@ -4,7 +4,7 @@ import hmac
 from hashlib import pbkdf2_hmac
 from secrets import token_bytes
 
-from receipt import Receipt
+from cs_ia_AR.Scripts.receipt import Receipt
 
 DEFAULT_WARRANTY_DAYS = 730
 DEFAULT_RETURN_DAYS = 7
