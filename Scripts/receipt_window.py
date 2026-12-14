@@ -46,8 +46,8 @@ class ReceiptDialog(QDialog):
             self.warrantyTXT.setText(str(receipt.warranty_days)) # convert int to string
             self.returnTXT.setText(str(receipt.return_days)) # convert int to string
 
-            if receipt.image_path and (self.images_dir / receipt.image_path).exists(): # check if the image path is set and the file exists
-                self.show_image(self.images_dir / receipt.image_path)
+            full_path = self.images_dir / receipt.image_path if receipt.image_path else None # set path for the receipt image if there is an image attached
+            self.show_image(full_path) # show the receipt image or that there is no image
 
         self.choose_fileBTN.clicked.connect(self.choose_image) # make the choose file button open file explorer
         self.remove_imageBTN.clicked.connect(self.remove_image) # make the remove image button remove the selected image
@@ -55,9 +55,9 @@ class ReceiptDialog(QDialog):
         self.cancelBTN.clicked.connect(self.reject) # make the cancel button close the dialog
 
     def show_image(self, path):
-        if path == None: # if no image was selected
+        if path is None or not Path(path).is_file(): # if no image was selected or the file is missing
             self.imageLBL.clear() # clear the image label so it is empty
-            self.imageLBL.setText("No Image") # make the label display no image
+            self.imageLBL.setText("No Image") # make the label show that there is no image
             self.image_nameLBL.setText("") # empty image name label
             self.image_pathLBL.setText("") # empty image path label
         else: # if image was selected
@@ -92,7 +92,7 @@ class ReceiptDialog(QDialog):
     def remove_image(self):
         self.image_source = None # set image source to none and prepare for removing
         self.image_removed = True # boolean flag to show that image has been removed
-        self.show_image(None) # show an empty image ("No Image")
+        self.show_image(None) # show that there is no image and clear the image name and path
 
     def save(self):
         # validate if every field has valid values or text

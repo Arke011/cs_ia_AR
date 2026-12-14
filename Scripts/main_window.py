@@ -100,6 +100,12 @@ class MainWindow(QMainWindow):
         shown = search(self.receipts, self.searchTXT.text(), self.filters, self.sort_order, self.settings) # find and sort receipts that match current search + filters
         self.receiptsLST.clear() # clear the gallery so we can display only receipts being searched/filtered for
 
+        label = QLabel("No Image") # create a label for receipts without an image
+        label.setFixedSize(self.receiptsLST.iconSize()) # make the label the same size as the receipt image
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter) # centre the text in the label
+        label.setStyleSheet("border: 1px solid palette(mid); border-radius: 4px; background-color: palette(window);") # add a rounded border around the label
+        no_image_icon = QIcon(label.grab()) # convert the label to a pixmap and use it as an icon
+
         for receipt in shown:
             warranty, return_ = receipt.status(None, self.settings) # find warranty and return status
             # format receipt information
@@ -113,11 +119,11 @@ class MainWindow(QMainWindow):
             item = QListWidgetItem(receipt_text) # create a list item that holds receipt details
             item.setData(Qt.ItemDataRole.UserRole, receipt.id) # store receipt id in item for future
 
-            if receipt.image_path:
-                full_path = self.images_dir / receipt.image_path # set path for the receipt image
-                
-                if full_path.exists(): # check if receipt exists
-                    item.setIcon(QIcon(str(full_path))) # set receipt image if the receipt exists
+            full_path = self.images_dir / receipt.image_path if receipt.image_path else None # set path for the receipt image if there is an image attached
+            if full_path and full_path.is_file(): # check if the image path is set and the file exists
+                item.setIcon(QIcon(str(full_path))) # add an image icon to the receipt if there is an image
+            else: # if no image was attached or the file is missing
+                item.setIcon(no_image_icon) # show an empty image box in place of the receipt image
 
             self.receiptsLST.addItem(item) # add item to the receipt gallery
 
