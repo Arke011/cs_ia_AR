@@ -1,8 +1,8 @@
 from PyQt6.QtCore import QCoreApplication, QStandardPaths
 from pathlib import Path
-from cs_ia_AR.Scripts.database import Database
-from cs_ia_AR.Scripts.login_window import LoginDialog
-from cs_ia_AR.Scripts.main_window import MainWindow
+from database import Database
+from login_window import LoginDialog
+from main_window import MainWindow
 import sys
 from PyQt6.QtWidgets import QApplication, QDialog
 

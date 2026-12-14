@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from cs_ia_AR.Scripts.receipt import ACTIVE, DATE_FORMAT, EXPIRED, EXPIRING_SOON
+from receipt import ACTIVE, DATE_FORMAT, EXPIRED, EXPIRING_SOON
 
 MAX_ALERTS = 8
 

@@ -1,7 +1,7 @@
 import csv
 import json
 from datetime import date
-from cs_ia_AR.Scripts.receipt import DATE_FORMAT, price_text
+from receipt import DATE_FORMAT, price_text
 
 EXPORT_FIELDS = ("product", "merchant", "category", "price", "purchase_date", "warranty_expiry", "warranty_status", "return_expiry", "return_status") # column names in order
 

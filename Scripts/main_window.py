@@ -3,14 +3,14 @@ from PyQt6 import uic
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog
 from PyQt6.QtGui import QIcon
-from cs_ia_AR.Scripts.search import SORT_OPTIONS, search
-from cs_ia_AR.Scripts.receipt import days_check, format_price
-from cs_ia_AR.Scripts.receipt_window import ReceiptDialog
-from cs_ia_AR.Scripts.filters_window import FiltersDialog
-from cs_ia_AR.Scripts.images import save_image, delete_image
+from search import SORT_OPTIONS, search
+from receipt import days_check, format_price
+from receipt_window import ReceiptDialog
+from filters_window import FiltersDialog
+from images import save_image, delete_image
 import sqlite3
-from cs_ia_AR.Scripts.dashboard import summarize, expiry_alerts
-from cs_ia_AR.Scripts.export import export_csv, export_json
+from dashboard import summarize, expiry_alerts
+from export import export_csv, export_json
 
 
 class MainWindow(QMainWindow):
