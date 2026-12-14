@@ -1,9 +1,17 @@
 from pathlib import Path
 import shutil
 import uuid
+from PIL import Image
+import pillow_heif
 
-IMAGE_TYPES = (".png", ".jpg", ".jpeg") # image types that are supported
+IMAGE_TYPES = (
+    ".heic", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", 
+    ".tif", ".tiff", ".ico", ".cur", ".tga", ".wbmp", 
+    ".pbm", ".pgm", ".ppm", ".xbm", ".xpm", ".svg", 
+    ".svgz",
+)  # image types that are supported # image types that are supported
 
+pillow_heif.register_heif_opener() # allow pillow to open HEIC images
 
 def image_check(file_path): # check whether selected image exists and has supported extension
     path = Path(file_path) # convert path into Path object
@@ -18,6 +26,14 @@ def image_check(file_path): # check whether selected image exists and has suppor
         raise ValueError(f"Unsupported image type (please use {extensions})")
 
     return path # return the validated path
+
+def convert_heic(path, folder):
+    destination_ = Path(folder) / f"{uuid.uuid4().hex}.jpg" # generate random file name and attach the .jpg suffix
+
+    with Image.open(path) as image: # open the image
+        image.convert("RGB").save(destination_, "JPEG", quality = 95) # convert the image to a JPEG
+
+    return destination_ # return the path to the image
 
 def save_image(file_path, images_dir): # copy image into the application's storage
     source = image_check(file_path) # validate the Path of an image file and store the Path

@@ -1,11 +1,13 @@
 from PyQt6.QtWidgets import QDialog, QFileDialog, QMessageBox
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QEvent
 from PyQt6.QtGui import QPixmap
 from datetime import date
 from PyQt6 import uic
 from pathlib import Path
 from receipt import text_check, price_check, date_check, days_check, price_text
-from images import image_check
+from images import image_check, convert_heic
+from image_viewer import ImageViewer
+from tempfile import TemporaryDirectory
 
 class ReceiptDialog(QDialog):
     def __init__(self, merchants, categories, settings, images_dir, receipt = None):
@@ -25,6 +27,10 @@ class ReceiptDialog(QDialog):
         self.image_source = None 
         self.image_removed = False
         self.values = None
+
+        self.current_image_path = None # store the path to the image currently being displayed
+
+        self.temp_dir = TemporaryDirectory() # create a temporary directory for HEIC images
 
         if receipt == None:
             # set texts to empty so they do not show the merchant, since a receipt is being added, not edited
@@ -54,16 +60,24 @@ class ReceiptDialog(QDialog):
         self.saveBTN.clicked.connect(self.save) # make the save button save the receipt
         self.cancelBTN.clicked.connect(self.reject) # make the cancel button close the dialog
 
+        self.imageLBL.installEventFilter(self) # monitor events received by the image label
+
     def show_image(self, path):
         if path is None or not Path(path).is_file(): # if no image was selected or the file is missing
             self.imageLBL.clear() # clear the image label so it is empty
             self.imageLBL.setText("No Image") # make the label show that there is no image
             self.image_nameLBL.setText("") # empty image name label
             self.image_pathLBL.setText("") # empty image path label
+            self.current_image_path = None # clear the stored path if there is no image
+            self.imageLBL.unsetCursor() # restore the default cursor
         else: # if image was selected
             path_to_image = Path(path) # find the path to the image
 
             pixmap = QPixmap(str(path)) # read image and store it as an image object
+
+            if pixmap.isNull(): # check if the image could not be loaded
+                self.show_image(None) # clear the image label and stored image path
+                return # stop processing image
 
             # scale the image to fit in the image label
             pixmap_scaled = pixmap.scaled(self.imageLBL.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
@@ -73,21 +87,44 @@ class ReceiptDialog(QDialog):
             self.image_nameLBL.setText(path_to_image.name) # display image name from its path
             self.image_pathLBL.setText(str(path_to_image)) # display the path to the image file
 
+            self.current_image_path = path_to_image # store the path to the currently displayed image
+            self.imageLBL.setCursor(Qt.CursorShape.PointingHandCursor) # change the cursor to indicate that the image is clickable
+
+    def eventFilter(self, watched, event):
+        if watched is self.imageLBL:
+
+            if event.type() == QEvent.Type.MouseButtonPress:
+
+                if (event.button() == Qt.MouseButton.LeftButton) and (self.current_image_path is not None):
+                    viewer = ImageViewer(self.current_image_path, self) # create the image viewer with the currently displayed image
+                    viewer.exec() # open the image viewer
+
+                    return True # show that the mouse press worked
+
+            return super().eventFilter(watched, event) # let other events also work
+
     def choose_image(self):
-        path_to_file, _uneeded = QFileDialog.getOpenFileName(self, "Choose receipt image", "", "Images (*.png *.jpg *.jpeg)") # open file explorer
+        path_to_file, _uneeded = QFileDialog.getOpenFileName(self, "Choose receipt image", "", "Images (*.heic *.png *.jpg *.jpeg *.bmp *.gif *.webp *.tif *.tiff *.ico *.cur *.tga *.wbmp *.pbm *.pgm *.ppm *.xbm *.xpm *.svg *.svgz)") # open file explorer
 
         if not path_to_file: # if there is no path, stop
             return
 
         try:
-            image_check(path_to_file) # check if the selected image is valid
+            path = image_check(path_to_file) # check if the selected image is valid and store its path
         except ValueError as error:
             QMessageBox.warning(self, "Invalid Image", str(error)) # if an unsupported file is selected, show an error
             return
 
-        self.image_source = path_to_file # set image source to the found path
+        if path.suffix.lower() == ".heic": # check if the image is in HEIC format
+            try:
+                path = convert_heic(path, self.temp_dir.name) # convert the image to JPEG and store in path
+            except (ValueError, OSError) as error:
+                QMessageBox.warning(self, "Invalid Image", str(error)) # if HEIC image cannot be converted, show errror
+                return
+
+        self.image_source = path # set image source to the found path
         self.image_removed = False # set boolean flag to false
-        self.show_image(path_to_file) # show the image from the found path
+        self.show_image(path) # show the image from the found path
         
     def remove_image(self):
         self.image_source = None # set image source to none and prepare for removing
