@@ -3,7 +3,6 @@ from PyQt6 import uic
 from PyQt6.QtWidgets import QDialog
 from login import username_check, password_check
 
-
 class CreateAccountDialog(QDialog):
     def __init__(self, db): # initialize dialog with database connection
         super().__init__() # run the constructor so the window is set up
