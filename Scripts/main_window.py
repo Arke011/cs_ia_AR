@@ -4,7 +4,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
-from receipt import days_check, format_price
+from receipt import days_check, format_price, format_status
 from receipt_window import ReceiptDialog
 from filters_window import FiltersDialog
 from images import save_image, delete_image
@@ -108,11 +108,17 @@ class MainWindow(QMainWindow):
 
         for receipt in shown:
             warranty, return_ = receipt.status(None, self.settings) # find warranty and return status
+            warranty_left = receipt.days_remaining(receipt.warranty_days) # calculate how many days remain until warranty ends
+            return_left = receipt.days_remaining(receipt.return_days) # calculate how many days remain until return ends
+
+            warranty_text = format_status(warranty, warranty_left) # determine the status of the warranty to display
+            return_text = format_status(return_, return_left) # determine the status of the return to display
             # format receipt information
             receipt_text = "\n".join([
                 f"{receipt.product_name}",
                 f"{receipt.merchant_name} · {receipt.category_name} · {receipt.purchase_date}",
-                f"Warranty: {warranty} · Return: {return_}",
+                f"Warranty: {warranty_text}",
+                f"Return: {return_text}",
                 f"{format_price(receipt.price_cents)}",
             ])
 

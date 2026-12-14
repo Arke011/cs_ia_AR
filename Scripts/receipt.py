@@ -47,6 +47,22 @@ def format_price(cents):
 
     return f"{CURRENCY} {euros_format}.{cents_}"
 
+def format_status(status, days_left):
+    if status == NO_PERIOD or days_left is None: # check if there is no warranty/return period
+        return "ℹ️ No period"
+
+    if status == EXPIRED or days_left < 0: # check if the period has already expired
+        return "❌ Expired"
+
+    if days_left == 0: # check if the period expires today
+        return "⚠ Expires today"
+
+    symbol = "✅" if status == ACTIVE else "⚠️" # check which symbol to display
+    
+    unit = "day" if days_left == 1 else "days" # check whether to display day or days
+
+    return f"{symbol} {days_left} {unit} remaining" # return the formatted status text
+
 def date_check(date_text, field_name, today = None):
     if today == None:
         today = date.today() # set today as today's date to know when to reject a date that is in the future
@@ -116,10 +132,20 @@ class Receipt:
         
         return purchase_date + timedelta(days=days) # add the specified period (in days) to purchase date
 
-    def status(self, today, settings): # find what the status of the warranty/return periods is
+    def days_remaining(self, days, today = None):
         if today == None:
             today = date.today() # set today as today's date to find how many days left until expiry of warranty/return
 
+        expiry_date = self.expiry_date(self.purchase_date, days) # calculate the expiry date
+
+        if expiry_date == None:
+            return None
+        
+        days_left = (expiry_date - today).days # find how many days remain until expiry date
+
+        return days_left # return the number of days left
+
+    def status(self, today, settings): # find what the status of the warranty/return periods is
         warranty_threshold = settings["warranty_warning_threshold"]
         return_threshold = settings["return_warning_threshold"]
 
@@ -128,13 +154,11 @@ class Receipt:
         for days, threshold in ((self.warranty_days, warranty_threshold), 
                      (self.return_days, return_threshold),
                      ): # iterate through warranties and returns
-            expiry = self.expiry_date(self.purchase_date, days) # get the expiry date of the period
+            days_left = self.days_remaining(days, today) # find number of days until expiry
 
-            if expiry == None:
+            if days_left == None:
                 statuses.append(NO_PERIOD) # make status = "no period" if there is no period specified
                 continue # skip further calculations and check the next period
-
-            days_left = (expiry - today).days # find number of days until expiry
 
             if days_left < 0: # check if expiry date has already passed
                 statuses.append(EXPIRED)
