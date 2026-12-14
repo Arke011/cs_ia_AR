@@ -113,7 +113,7 @@
     <item>
      <widget class="QTabWidget" name="tabsTAB">
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="receipts_tab">
        <attribute name="title">
@@ -210,7 +210,7 @@
        <attribute name="title">
         <string>Dashboard</string>
        </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_3" stretch="0,2,1">
+       <layout class="QVBoxLayout" name="verticalLayout_3" stretch="0,2,0">
         <item>
          <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,1,1">
           <item>
@@ -221,6 +221,9 @@
             <layout class="QVBoxLayout" name="verticalLayout_4">
              <item>
               <widget class="QLabel" name="totalLBL">
+               <property name="enabled">
+                <bool>true</bool>
+               </property>
                <property name="font">
                 <font>
                  <pointsize>16</pointsize>
@@ -326,6 +329,19 @@
                  </property>
                 </spacer>
                </item>
+               <item>
+                <widget class="QLabel" name="period_totalLBL">
+                 <property name="font">
+                  <font>
+                   <pointsize>12</pointsize>
+                   <bold>true</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+               </item>
               </layout>
              </item>
              <item>
@@ -375,7 +391,7 @@
           <property name="title">
            <string>Upcoming deadlines</string>
           </property>
-          <layout class="QVBoxLayout" name="verticalLayout_9" stretch="0,1,0,0">
+          <layout class="QVBoxLayout" name="verticalLayout_9" stretch="0,0,0,0">
            <item>
             <widget class="QLabel" name="alerts_headingLBL">
              <property name="text">
@@ -670,7 +686,6 @@
   <tabstop>logoutBTN</tabstop>
   <tabstop>periodCMB</tabstop>
   <tabstop>scrollArea</tabstop>
-  <tabstop>alertsLST</tabstop>
   <tabstop>select_allBTN</tabstop>
   <tabstop>select_noneBTN</tabstop>
   <tabstop>exportLST</tabstop>

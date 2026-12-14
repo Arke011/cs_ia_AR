@@ -4,7 +4,7 @@ from PyQt6.QtCore import Qt, QEvent, QRect
 from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
-from receipt import days_check, format_price, format_status
+from receipt import days_check, format_price, format_status, format_short_price
 from receipt_window import ReceiptDialog
 from filters_window import FiltersDialog
 from images import save_image, delete_image
@@ -349,13 +349,17 @@ class MainWindow(QMainWindow):
     def draw_chart(self):
         self.clear_layout(self.chart_layout) # clear any previous chart
 
+        self.chart_layout.setRowStretch(1, 1) # allow the bars to take up the remaining vertical space
+
         if self.periodCMB.currentText() == "All years":
             values = list(self.summary["years"].values()) # calculate spending per year
             labels = [str(year) for year in self.summary["years"]] # turn years into strings
+            self.period_totalLBL.setText("Total: " + format_price(self.summary["total"])) # display total spending across all years
         else:
             year = int(self.periodCMB.currentText()) # get selected year
             values = self.summary["months"][year] # get monthly spending for selected year
-            labels = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec") # year labels
+            labels = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec") # month labels
+            self.period_totalLBL.setText(f"Total ({year}): {format_price(self.summary['years'][year])}") # display total spending for the selected year
 
         highest_bar = max(values, default = 0) # find the highest spending
 
@@ -364,14 +368,30 @@ class MainWindow(QMainWindow):
 
         for column, value in enumerate(values): # get the column's number and its spending
             bar = QProgressBar() # create a progress bar
+            bar.setStyleSheet("""
+                QProgressBar {
+                    border: none;
+                    border-radius: 0px;
+                    background-color: transparent;
+                }
+                QProgressBar::chunk {
+                    background-color: palette(highlight);
+                    border-radius: 0px;
+                }
+            """) # make the bars rectangular and use the user's system's highlight color
             bar.setOrientation(Qt.Orientation.Vertical) # make the bar vertical
             bar.setRange(0, highest_bar) # set the range in terms of highest spending
             bar.setValue(value) # set the height of the bar
             bar.setTextVisible(False) # hide the bar's text for clarity
             bar.setToolTip(format_price(value)) # show spending when hovering over bar
 
-            self.chart_layout.addWidget(bar, 0, column) # add bar to first row
-            self.chart_layout.addWidget(QLabel(labels[column]), 1, column) # add label below the bar
+            # create a label that displays the formatted price or nothing if there is 0 eur spent
+            amountLBL = QLabel(format_short_price(value) if value > 0 else "")
+            amountLBL.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+
+            self.chart_layout.addWidget(amountLBL, 0, column) # add spending amount above the bar
+            self.chart_layout.addWidget(bar, 1, column) # add bar to second row
+            self.chart_layout.addWidget(QLabel(labels[column]), 2, column, Qt.AlignmentFlag.AlignHCenter) # add month or year below the bar
 
     def show_categories(self):
         self.clear_layout(self.category_layout) # clear previous category statistics
