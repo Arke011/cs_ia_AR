@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>900</width>
-    <height>650</height>
+    <width>974</width>
+    <height>743</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -219,6 +219,12 @@
              <string>Total spending</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_4">
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>10</number>
+             </property>
              <item>
               <widget class="QLabel" name="totalLBL">
                <property name="enabled">
@@ -233,6 +239,9 @@
                <property name="text">
                 <string>EUR 0.00</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+               </property>
               </widget>
              </item>
             </layout>
@@ -244,6 +253,12 @@
              <string>Active warranties</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_5">
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>10</number>
+             </property>
              <item>
               <widget class="QLabel" name="activeLBL">
                <property name="font">
@@ -266,6 +281,12 @@
              <string>Expired warranties</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_6">
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>10</number>
+             </property>
              <item>
               <widget class="QLabel" name="expiredLBL">
                <property name="font">
@@ -334,7 +355,7 @@
                  <property name="font">
                   <font>
                    <pointsize>12</pointsize>
-                   <bold>true</bold>
+                   <bold>false</bold>
                   </font>
                  </property>
                  <property name="text">
@@ -388,22 +409,33 @@
         </item>
         <item>
          <widget class="QGroupBox" name="alertsBOX">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>80</height>
+           </size>
+          </property>
           <property name="title">
            <string>Upcoming deadlines</string>
           </property>
-          <layout class="QVBoxLayout" name="verticalLayout_9" stretch="0,0,0,0">
-           <item>
-            <widget class="QLabel" name="alerts_headingLBL">
-             <property name="text">
-              <string/>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
+          <layout class="QVBoxLayout" name="verticalLayout_9" stretch="0,0">
+           <property name="spacing">
+            <number>8</number>
+           </property>
+           <property name="topMargin">
+            <number>8</number>
+           </property>
+           <property name="bottomMargin">
+            <number>8</number>
+           </property>
            <item>
             <widget class="QListWidget" name="alertsLST">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>80</height>
+              </size>
+             </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -416,19 +448,15 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="moreLBL">
+            <widget class="QLabel" name="no_alertsLBL">
              <property name="text">
               <string/>
              </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="no_alertsLBL">
-             <property name="text">
-              <string>Nothing is expiring soon</string>
-             </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
+             </property>
+             <property name="margin">
+              <number>0</number>
              </property>
             </widget>
            </item>

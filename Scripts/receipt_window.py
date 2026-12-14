@@ -62,13 +62,29 @@ class ReceiptDialog(QDialog):
         self.cancelBTN.clicked.connect(self.reject) # make the cancel button close the dialog
 
         self.imageLBL.installEventFilter(self) # monitor events received by the image label
+        self.image_nameLBL.installEventFilter(self) # check when the image name label changes size
+        self.image_pathLBL.installEventFilter(self) # check when the image path label changes size
+
+    def shorten_text(self, label, text):
+        width = label.width() # find the width of the label
+        visible = label.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, width) # shorten the text if it does not fit
+        label.setText(visible) # display the shortened text
+        label.setToolTip(text) # show the full text when hovering over the label
+
+    def update_image_labels(self):
+        path = self.current_image_path
+
+        if path == None: # check if there is no image
+            self.shorten_text(self.image_nameLBL, "")
+            self.shorten_text(self.image_pathLBL, "")
+        else:
+            self.shorten_text(self.image_nameLBL, path.name) # display the image name
+            self.shorten_text(self.image_pathLBL, str(path)) # display the image path
 
     def show_image(self, path):
         if path is None or not Path(path).is_file(): # if no image was selected or the file is missing
             self.imageLBL.clear() # clear the image label so it is empty
             self.imageLBL.setText("No Image") # make the label show that there is no image
-            self.image_nameLBL.setText("") # empty image name label
-            self.image_pathLBL.setText("") # empty image path label
             self.current_image_path = None # clear the stored path if there is no image
             self.imageLBL.unsetCursor() # restore the default cursor
         else: # if image was selected
@@ -85,13 +101,15 @@ class ReceiptDialog(QDialog):
 
             self.imageLBL.setPixmap(pixmap_scaled) # make the image label display the scaled image
 
-            self.image_nameLBL.setText(path_to_image.name) # display image name from its path
-            self.image_pathLBL.setText(str(path_to_image)) # display the path to the image file
-
             self.current_image_path = path_to_image # store the path to the currently displayed image
             self.imageLBL.setCursor(Qt.CursorShape.PointingHandCursor) # change the cursor to indicate that the image is clickable
 
+        self.update_image_labels() # update both labels when the image changes or is removed
+
     def eventFilter(self, watched, event):
+        if watched in (self.image_nameLBL, self.image_pathLBL) and event.type() == QEvent.Type.Resize:
+            self.update_image_labels() # fit the text to the new label widths
+
         if watched is self.imageLBL:
 
             if event.type() == QEvent.Type.MouseButtonPress:
@@ -102,7 +120,7 @@ class ReceiptDialog(QDialog):
 
                     return True # show that the mouse press worked
 
-            return super().eventFilter(watched, event) # let other events also work
+        return super().eventFilter(watched, event) # let other events also work
 
     def choose_image(self):
         path_to_file, _uneeded = QFileDialog.getOpenFileName(self, "Choose receipt image", "", "Images (*.heic *.png *.jpg *.jpeg *.bmp *.gif *.webp *.tif *.tiff *.ico *.cur *.tga *.wbmp *.pbm *.pgm *.ppm *.xbm *.xpm *.svg *.svgz)") # open file explorer

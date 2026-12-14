@@ -87,7 +87,7 @@ def summarize(receipts, settings, today = None):
         "categories": category_breakdown,
     }
 
-def expiry_alerts(receipts, settings, today = None):
+def expiry_alerts(receipts, settings, today = None, limit = MAX_ALERTS):
     if today == None:
         today = date.today() # use current date if no date given
 
@@ -110,6 +110,6 @@ def expiry_alerts(receipts, settings, today = None):
 
     alerts.sort(key=lambda item: (item[0], item[1].product_name.lower(), item[1].id, item[2])) # sort by time left ascending, then by name and receipt id
 
-    shown = alerts[:MAX_ALERTS] # show only the maximum allowed alerts
+    shown = alerts[:limit] # get specified number of alerts or all if the limit is set to None
     extra_count = len(alerts) - len(shown) # count how many alerts were not shown
     return shown, extra_count # return visible alerts and how many hidden

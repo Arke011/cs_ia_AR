@@ -20,6 +20,8 @@ class MainWindow(QMainWindow):
 
         uic.loadUi(UI_DIR / "main.ui", self)  # load the ui
 
+        self.tabsTAB.setCurrentIndex(0) # open the receipt gallery first when user logs in
+        
         self.db = db  # save database reference
         self.user = user  # store user info
         self.images_dir = images_dir  # store directory path for images
@@ -426,18 +428,12 @@ class MainWindow(QMainWindow):
         QMessageBox.warning(self, "Expiring soon", "\n".join(lines)) # show the alerts after login
 
     def show_alerts(self):
-        shown, extra = expiry_alerts(self.receipts, self.settings) # get expiry alerts and number of remaining alerts
+        shown, _uneeded_ = expiry_alerts(self.receipts, self.settings, limit = None) # get expiry alerts and number of remaining alerts
         self.alertsLST.clear() # clear previous alerts
 
         for days_left, receipt, period_name in shown:
             alert = format_alert(days_left, receipt, period_name) # format the expiry alert
             self.alertsLST.addItem(alert) # add the formatted alert to the list
-
-        if extra > 0:
-            self.moreLBL.setText(f"…and {extra} more") # show number of remaining alerts
-            self.moreLBL.setVisible(True) # make the label visible
-        else:
-            self.moreLBL.setVisible(False) # hide label if all alerts are shown
 
         self.no_alertsLBL.setVisible(not shown) # show empty message if there are no alerts
         self.alertsLST.setVisible(bool(shown)) # show list only if there are alerts
