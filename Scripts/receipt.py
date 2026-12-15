@@ -11,6 +11,7 @@ SOON_DAYS = 30
 MAX_DAYS = 36500
 DATE_FORMAT = "%Y-%m-%d"
 CENT = Decimal("0.01")
+MAX_PRICE = Decimal("1000000")
 CENTS_PER_UNIT = 100
 CURRENCY = "EUR"
 
@@ -30,6 +31,9 @@ def price_check(price_text, field_name):
 
     if price_ <= 0: # reject negative or zero prices
         raise ValueError(f"{field_name} must be a positive number")
+
+    if price_ > MAX_PRICE: # reject prices above the maximum price cap
+        raise ValueError(f"{field_name} must be at most {MAX_PRICE}")
 
     return int(price_ * CENTS_PER_UNIT) # convert rounded price to cents as an integer
 
