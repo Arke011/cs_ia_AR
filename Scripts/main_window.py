@@ -1,7 +1,7 @@
 from paths import UI_DIR
 from PyQt6 import uic
 from PyQt6.QtCore import Qt, QEvent, QRect
-from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QListWidgetItem, QDialog, QProgressBar, QLabel, QFileDialog, QFrame, QVBoxLayout
 from PyQt6.QtGui import QIcon
 from search import SORT_OPTIONS, search
 from receipt import days_check, format_price, format_status, format_short_price
@@ -10,6 +10,8 @@ from filters_window import FiltersDialog
 from images import save_image, delete_image
 import sqlite3
 from dashboard import summarize, expiry_alerts, format_alert
+
+BAR_STEPS = 1000 # the tallest bar in the spending chart is 1000 steps high
 from export import export_csv, export_json
 from image_viewer import ImageViewer
 
@@ -347,6 +349,8 @@ class MainWindow(QMainWindow):
             item = layout.takeAt(0) # remove first item
             if item.widget() != None:
                 item.widget().deleteLater() # delete the widget
+            elif item.layout() != None:
+                self.clear_layout(item.layout()) # empty a chart column
 
     def draw_chart(self):
         self.clear_layout(self.chart_layout) # clear any previous chart
@@ -366,33 +370,30 @@ class MainWindow(QMainWindow):
         highest_bar = max(values, default = 0) # find the highest spending
 
         if highest_bar == 0:
-            highest_bar = 1 # the bar cannot have range from 0 to 0, so set to 1
+            highest_bar = 1 # stop chart from crashing when there is no spending (no spending causes division by zero)
 
         for column, value in enumerate(values): # get the column's number and its spending
-            bar = QProgressBar() # create a progress bar
-            bar.setStyleSheet("""
-                QProgressBar {
-                    border: none;
-                    border-radius: 0px;
-                    background-color: transparent;
-                }
-                QProgressBar::chunk {
-                    background-color: palette(highlight);
-                    border-radius: 0px;
-                }
-            """) # make the bars rectangular and use the user's system's highlight color
-            bar.setOrientation(Qt.Orientation.Vertical) # make the bar vertical
-            bar.setRange(0, highest_bar) # set the range in terms of highest spending
-            bar.setValue(value) # set the height of the bar
-            bar.setTextVisible(False) # hide the bar's text for clarity
+            bar_height = round(value * BAR_STEPS / highest_bar) # height of the bar out of BAR_STEPS, compared to the highest spending
+            if value > 0 and bar_height == 0:
+                bar_height = 1 # keep very small spending visible
+
+            bar = QFrame() # create a rectangle for the bar
+            bar.setStyleSheet("background-color: palette(highlight);") # use the user's system's highlight color
+            bar.setFixedWidth(20) # make every bar the same width
             bar.setToolTip(format_price(value)) # show spending when hovering over bar
 
             # create a label that displays the formatted price or nothing if there is 0 eur spent
             amountLBL = QLabel(format_short_price(value) if value > 0 else "")
             amountLBL.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
-            self.chart_layout.addWidget(amountLBL, 0, column) # add spending amount above the bar
-            self.chart_layout.addWidget(bar, 1, column) # add bar to second row
+            column_layout = QVBoxLayout() # stack the empty space, the amount and the bar in one column
+            column_layout.setSpacing(2) # keep the amount close to the top of the bar
+            column_layout.addStretch(BAR_STEPS - bar_height) # empty space above the bar
+            column_layout.addWidget(amountLBL) # spending amount sits directly on top of the bar
+            if bar_height > 0:
+                column_layout.addWidget(bar, bar_height, Qt.AlignmentFlag.AlignHCenter) # bar takes its share of the height
+
+            self.chart_layout.addLayout(column_layout, 1, column) # add the column to the chart
             self.chart_layout.addWidget(QLabel(labels[column]), 2, column, Qt.AlignmentFlag.AlignHCenter) # add month or year below the bar
 
     def show_categories(self):
