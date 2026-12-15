@@ -80,7 +80,7 @@ def format_status(status, days_left):
         return "❌ Expired"
 
     if days_left == 0: # check if the period expires today
-        return "⚠ Expires today"
+        return "⚠️ Expires today"
 
     symbol = "✅" if status == ACTIVE else "⚠️" # check which symbol to display
     
