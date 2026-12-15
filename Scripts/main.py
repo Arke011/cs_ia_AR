@@ -5,6 +5,8 @@ from login_window import LoginDialog
 from main_window import MainWindow
 import sys
 from PyQt6.QtWidgets import QApplication, QDialog
+from PyQt6.QtGui import QIcon
+from paths import UI_DIR
 
 def get_db_path():
     QCoreApplication.setOrganizationName("csia")
@@ -15,6 +17,7 @@ def get_db_path():
 
 def main():
     app = QApplication(sys.argv)  # create QApplication
+    app.setWindowIcon(QIcon(str(UI_DIR / "receipify.ico")))  # show the logo on every window and in the taskbar
 
     dbpath = get_db_path()  # get database path
     db = Database(dbpath)  # open the database and create its tables
