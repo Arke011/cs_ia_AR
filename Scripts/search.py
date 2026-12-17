@@ -15,7 +15,7 @@ SORT_OPTIONS = (PURCHASE_DATE_NEWEST, PURCHASE_DATE_OLDEST, PRICE_LOWEST, PRICE_
 def edit_distance(typed, word): # compute smallest number of edits to turn typed into the beginning of word
     m = len(typed)
     n = len(word)
-    dp = [[0] * (n + 1) for _ in range(m + 1)] # matrix to store edit distances
+    dp = [[0] * (n + 1) for _ in range(m + 1)] # dynamically initializes a 2D matrix of zeroes to store edit distances
 
     for j in range(n + 1): # initialize first row with values from 0 to n
         dp[0][j] = j
