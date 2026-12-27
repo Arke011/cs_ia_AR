@@ -2,7 +2,7 @@ import pytest
 from datetime import date
 from receipt import Receipt, price_check, days_check, date_check, text_check, format_status
 
-"""the functions below cover row 3 and 5 of Table 8 as well as status testing in row 6"""
+"""the functions below cover row 3 and 5 of the testing plan seen in Table 8. as well as status testing in row 6 of Table 8."""
 
 @pytest.mark.parametrize("value, expected", [
         ("9.99", 999),

@@ -1,7 +1,7 @@
 import pytest
 from login import username_check, password_check
 
-"""the functions below cover row 9's username and password rules from Table 8"""
+"""the functions below cover row 9's username and password rules from the testing plan seen in Table 8."""
 
 @pytest.mark.parametrize("username, expected", [
         ("john", "john"),

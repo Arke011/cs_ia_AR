@@ -18,7 +18,6 @@ CURRENCY = "EUR"
 # Functions to check if user input is valid:
 
 def price_check(price_text, field_name):
-
     try:
         price_ = Decimal(price_text.replace(",", ".")) # convert price to decimal whether with a . or ,
 
@@ -26,6 +25,7 @@ def price_check(price_text, field_name):
             raise ValueError(f"{field_name} must be a finite number")
     
         price_ = price_.quantize(CENT, rounding = ROUND_HALF_UP) # round price to nearest cent, edge case where 24.995 becomes 25
+        
     except InvalidOperation: # stop invalid decimal or unsuccessful rounding
         raise ValueError(f"{field_name} must be a valid number")
 

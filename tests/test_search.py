@@ -3,6 +3,8 @@ from datetime import date
 from receipt import Receipt
 from search import allowed_edits, edit_distance, search, PURCHASE_DATE_NEWEST, PURCHASE_DATE_OLDEST, PRICE_LOWEST, PRICE_HIGHEST, NAME_A_Z, NAME_Z_A
 
+"""the functions below cover row 7 of the testing plan seen in Table 8."""
+
 @pytest.mark.parametrize("word, expected", [
         ("abc", 0),
         ("abcd", 1),
@@ -89,7 +91,7 @@ def test_search_sorting(sort_order, expected):
         ({"merchant": "ikea.lt", "category": "Tools"}, []),
 ])
 def test_search_filters(filters, expected):
-    found_receipts = search(receipts, "", filters, NAME_A_Z, settings, date(2026, 1, 11))
+    found_receipts = search(receipts, "", filters, NAME_A_Z, settings, date(2026, 1, 11)) # receipts that have been found
     names = [receipt.product_name for receipt in found_receipts]
 
     assert names == expected
