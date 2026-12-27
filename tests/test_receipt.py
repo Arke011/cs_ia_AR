@@ -1,64 +1,132 @@
 import pytest
 from datetime import date
-from receipt import price_check, days_check, date_check, text_check
+from receipt import Receipt, price_check, days_check, date_check, text_check, format_status
 
 """the functions below follow... (to be finished)"""
 
-def test_valid_price():
-    assert price_check("9.99", "Price") == 999
-    assert price_check("24,995", "Price") == 2500 # check if rounding works
+@pytest.mark.parametrize("value, expected", [
+        ("9.99", 999),
+        ("24,995", 2500),
+])
+def test_valid_price(value, expected):
+    assert price_check(value, "Price") == expected
 
-def test_extreme_price():
-    assert price_check("0.01", "Price") == 1
-    assert price_check("1000000", "Price") == 100000000
 
-def test_invalid_price():
-    with pytest.raises(ValueError, match = "must be a valid number"): # test a price that is not a number
-        price_check("Abc", "Price")
-    with pytest.raises(ValueError, match = "must be at most"): # test a price above the maximum
-        price_check("1000000.01", "Price")
+@pytest.mark.parametrize("value, expected", [
+        ("0.01", 1),
+        ("1000000", 100000000),
+])
+def test_extreme_price(value, expected):
+    assert price_check(value, "Price") == expected
 
-def test_valid_days():
-    assert days_check("365", "Warranty days") == 365
 
-def test_extreme_days():
-    assert days_check("0", "Warranty days") == 0
-    assert days_check("36500", "Warranty days") == 36500
+@pytest.mark.parametrize("value, error", [
+        ("Abc", "must be a valid number"),
+        ("1000000.01", "must be at most"),
+        ("0", "must be a positive number"),
+])
+def test_invalid_price(value, error):
+    with pytest.raises(ValueError, match = error):
+        price_check(value, "Price")
 
-def test_invalid_days():
-    with pytest.raises(ValueError, match = "must be a whole number"): # test number of days that is not a whole number
-        days_check("10.5", "Warranty days")
-    with pytest.raises(ValueError, match = "must be between 0 and"): # test a number of days above the limit of 36500
-        days_check("36501", "Warranty days")
-    with pytest.raises(ValueError, match = "must be between 0 and"): # test a number of days below the minimum of 0
-        days_check("-2", "Warranty days")
 
-def test_valid_date():
-    assert date_check("2024-01-01", "Purchase date", 
-                      today = date(2026, 7, 7)) == "2024-01-01"
+@pytest.mark.parametrize("value, expected", [
+        ("365", 365),
+        ("0", 0),
+        ("36500", 36500),
+])
+def test_days_check(value, expected):
+    assert days_check(value, "Warranty days") == expected
 
-def test_extreme_date():
-    assert date_check(" 2026-6-5", "Purchase date", 
-                      today = date(2026, 7, 7)) == "2026-06-05" # test a date with a space and no zeroes
-    assert date_check("2026-07-07", "Purchase date", 
-                      today = date(2026, 7, 7)) == "2026-07-07" # test a purchase date set as "today's" date
-    
-def test_invalid_date():
-    with pytest.raises(ValueError, match = "cannot be empty"): # test empty purchase date
-        date_check("", "Purchase date", today = date(2026, 7, 7))
-    with pytest.raises(ValueError, match = "must be a valid date in YYYY-MM-DD format"): # test a date in non YYYY-MM-DD format
-        date_check("01-1-2025", "Purchase date", today = date(2026, 7, 7))
-    with pytest.raises(ValueError, match = "cannot be in the future"): # test a date in the future
-        date_check("2026-08-08", "Purchase date", today = date(2026, 7, 7))
 
-def test_valid_text():
-    assert text_check("Shovel", "Product name") == "Shovel"
+@pytest.mark.parametrize("value, error", [
+        ("10.5", "must be a whole number"),
+        ("36501", "must be between 0 and"),
+        ("-2", "must be between 0 and"),
+])
+def test_invalid_days(value, error):
+    with pytest.raises(ValueError, match = error):
+        days_check(value, "Warranty days")
 
-def test_extreme_text():
-    assert text_check("      hammer", "Product name") == "hammer"
 
-def test_invalid_text():
-    with pytest.raises(ValueError, match = "cannot be empty"): # test an empty product name
-        text_check("", "Product name")
-    with pytest.raises(ValueError, match = "cannot be empty"): # test an empty product name with spaces
-        text_check("        ", "Product name")
+@pytest.mark.parametrize("value, expected", [
+        ("2024-01-01", "2024-01-01"),
+        (" 2026-6-5", "2026-06-05"),
+        ("2026-07-07", "2026-07-07"),
+])
+def test_date_check(value, expected):
+    assert date_check(value, "Purchase date", today = date(2026, 7, 7)) == expected
+
+
+@pytest.mark.parametrize("value, error", [
+        ("", "cannot be empty"),
+        ("01-1-2025", "must be a valid date in YYYY-MM-DD format"),
+        ("2026-07-08", "cannot be in the future"),
+])
+def test_invalid_date(value, error):
+    with pytest.raises(ValueError, match = error):
+        date_check(value, "Purchase date", today = date(2026, 7, 7))
+
+
+@pytest.mark.parametrize("value, expected", [
+        ("Shovel", "Shovel"),
+        ("      hammer", "hammer"),
+])
+def test_text_check(value, expected):
+    assert text_check(value, "Product name") == expected
+
+
+@pytest.mark.parametrize("value, error", [
+        ("", "cannot be empty"),
+        ("        ", "cannot be empty"),
+])
+def test_invalid_text(value, error):
+    with pytest.raises(ValueError, match = error):
+        text_check(value, "Product name")
+
+
+def create_sample_receipt(purchase_date, warranty_days, return_days = 0):
+    return Receipt(id = 1, user_id = 1, product_name = "Drill", merchant_name = "Senukai.lt"
+                   , category_name = "Tools", price_cents = 25000, purchase_date = purchase_date,
+                     warranty_days = warranty_days, return_days = return_days, image_path = None,
+                       created_at = "2026-11-12 00:46:41")
+
+@pytest.mark.parametrize("purchase_date, warranty_days, expected", [
+        ("2026-08-15", 365, date(2027, 8, 15)),
+        ("2024-02-29", 365, date(2025, 2, 28)),
+        ("2025-01-01", 0, None),
+])
+def test_expiry_date(purchase_date, warranty_days, expected):
+    receipt = create_sample_receipt(purchase_date, warranty_days)
+    assert receipt.expiry_date(receipt.purchase_date, receipt.warranty_days) == expected
+
+@pytest.mark.parametrize("warranty_days, return_days, expected", [
+        (210, 0, ("Active", "No period")),
+        (0, 14, ("No period", "Active")),
+        (0, 13, ("No period", "Expiring soon")),
+        (0, 10, ("No period", "Expiring soon")),
+        (0, 9, ("No period", "Expired")),
+        (0, 0, ("No period", "No period")),
+        (31, 0, ("Expiring soon", "No period")),
+        (30, 0, ("Expiring soon", "No period")),
+        (15, 4, ("Expiring soon", "Expired")),
+])
+def test_status(warranty_days, return_days, expected):
+    receipt = create_sample_receipt("2026-01-01", warranty_days, return_days)
+
+    settings = {
+        "warranty_warning_threshold": 30,
+        "return_warning_threshold": 3,
+    }
+
+    assert receipt.status(date(2026, 1, 11), settings) == expected
+
+@pytest.mark.parametrize("status, days_left, expected", [
+        ("Active", 200, "✅ 200 days remaining"),
+        ("Active", 1, "✅ 1 day remaining"),
+        ("Expiring soon", 0, "⚠️ Expires today"),
+        ("Expired", -1, "❌ Expired"),
+        ("No period", None, "ℹ️ No period"),
+])
+def test_format_status(status, days_left, expected):
+    assert format_status(status, days_left) == expected
