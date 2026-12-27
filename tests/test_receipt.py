@@ -84,7 +84,7 @@ def create_sample_receipt(purchase_date, warranty_days, return_days = 0):
 
 @pytest.mark.parametrize("purchase_date, warranty_days, expected", [
         ("2026-08-15", 365, date(2027, 8, 15)),
-        ("2024-02-29", 365, date(2025, 2, 28)),
+        ("2024-02-29", 365, date(2025, 2, 28)), # leap day
         ("2025-01-01", 0, None),
 ])
 def test_expiry_date(purchase_date, warranty_days, expected):
@@ -98,11 +98,11 @@ def test_expiry_date(purchase_date, warranty_days, expected):
         (0, 10, ("No period", "Expiring soon")),
         (0, 9, ("No period", "Expired")),
         (0, 0, ("No period", "No period")),
-        (31, 0, ("Expiring soon", "No period")),
-        (30, 0, ("Expiring soon", "No period")),
+        (41, 0, ("Active", "No period")),
+        (40, 0, ("Expiring soon", "No period")),
         (15, 4, ("Expiring soon", "Expired")),
 ])
-def test_status(warranty_days, return_days, expected):
+def test_status(warranty_days, return_days, expected): # today is set as 10 days in the future from the purchase date
     receipt = create_sample_receipt("2026-01-01", warranty_days, return_days)
 
     settings = {
@@ -115,6 +115,7 @@ def test_status(warranty_days, return_days, expected):
 @pytest.mark.parametrize("status, days_left, expected", [
         ("Active", 200, "✅ 200 days remaining"),
         ("Active", 1, "✅ 1 day remaining"),
+        ("Expiring soon", 3, "⚠️ 3 days remaining"),
         ("Expiring soon", 0, "⚠️ Expires today"),
         ("Expired", -1, "❌ Expired"),
         ("No period", None, "ℹ️ No period"),
