@@ -11,14 +11,12 @@ from receipt import Receipt, price_check, days_check, date_check, text_check, fo
 def test_valid_price(value, expected):
     assert price_check(value, "Price") == expected
 
-
 @pytest.mark.parametrize("value, expected", [
         ("0.01", 1),
         ("1000000", 100000000),
 ])
 def test_extreme_price(value, expected):
     assert price_check(value, "Price") == expected
-
 
 @pytest.mark.parametrize("value, error", [
         ("Abc", "must be a valid number"),
@@ -29,7 +27,6 @@ def test_invalid_price(value, error):
     with pytest.raises(ValueError, match = error):
         price_check(value, "Price")
 
-
 @pytest.mark.parametrize("value, expected", [
         ("365", 365),
         ("0", 0),
@@ -37,7 +34,6 @@ def test_invalid_price(value, error):
 ])
 def test_days_check(value, expected):
     assert days_check(value, "Warranty days") == expected
-
 
 @pytest.mark.parametrize("value, error", [
         ("10.5", "must be a whole number"),
@@ -48,7 +44,6 @@ def test_invalid_days(value, error):
     with pytest.raises(ValueError, match = error):
         days_check(value, "Warranty days")
 
-
 @pytest.mark.parametrize("value, expected", [
         ("2024-01-01", "2024-01-01"),
         (" 2026-6-5", "2026-06-05"),
@@ -56,7 +51,6 @@ def test_invalid_days(value, error):
 ])
 def test_date_check(value, expected):
     assert date_check(value, "Purchase date", today = date(2026, 7, 7)) == expected
-
 
 @pytest.mark.parametrize("value, error", [
         ("", "cannot be empty"),
@@ -67,14 +61,12 @@ def test_invalid_date(value, error):
     with pytest.raises(ValueError, match = error):
         date_check(value, "Purchase date", today = date(2026, 7, 7))
 
-
 @pytest.mark.parametrize("value, expected", [
         ("Shovel", "Shovel"),
         ("      hammer", "hammer"),
 ])
 def test_text_check(value, expected):
     assert text_check(value, "Product name") == expected
-
 
 @pytest.mark.parametrize("value, error", [
         ("", "cannot be empty"),
@@ -83,7 +75,6 @@ def test_text_check(value, expected):
 def test_invalid_text(value, error):
     with pytest.raises(ValueError, match = error):
         text_check(value, "Product name")
-
 
 def create_sample_receipt(purchase_date, warranty_days, return_days = 0):
     return Receipt(id = 1, user_id = 1, product_name = "Drill", merchant_name = "Senukai.lt"
