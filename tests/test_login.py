@@ -19,6 +19,7 @@ def test_extreme_username(username, expected):
 
 @pytest.mark.parametrize("username, error", [
         ("", "cannot be empty"),
+        ("x", "must be between 4 and 32 characters"),
         ("abc", "must be between 4 and 32 characters"),
         ("a" * 33, "must be between 4 and 32 characters"),
         ("john!", "can only contain letters A-Z, numbers, dots and underscores"),
@@ -35,10 +36,11 @@ def test_valid_password():
         ("a" * 128, "a" * 128),
 ])
 def test_extreme_password(password, confirmation):
-    password_check(password, confirmation, "Password")
+    assert password_check(password, confirmation, "Password") == None
 
 @pytest.mark.parametrize("password, confirmation, error", [
         ("", "", "cannot be empty"),
+        ("uhh", "uhh", "must be between 8 and 128 characters"),
         ("1234567", "1234567", "must be between 8 and 128 characters"),
         ("a" * 129, "a" * 129, "must be between 8 and 128 characters"),
         ("password123", "different", "Passwords do not match"),
