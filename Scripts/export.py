@@ -37,7 +37,7 @@ def export_rows(receipts, settings, today = None): # convert receipts to rows fo
         }
         rows.append(row) # add one row per receipt
 
-    return rows # return the list of rows
+    return rows # return the list of dictionaries (rows)
 
 def export_csv(receipts, file_path, settings, today = None):
     rows = export_rows(receipts, settings, today) # get rows to write to the CSV file
