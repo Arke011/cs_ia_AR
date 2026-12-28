@@ -123,7 +123,6 @@ def days_check(days_text, field_name):
 
     return days # return days as an integer
 
-
 def text_check(user_input, field_name):
     user_input = user_input.strip() # remove whitespaces
 
