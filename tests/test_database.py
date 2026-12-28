@@ -1,6 +1,8 @@
 import pytest
 from database import Database, hash_password
 
+"""The functions below address row 4 and row 8, as well as the accounts and login part of row 9 of the testing plan in Table 8."""
+
 @pytest.fixture
 def database(tmp_path):
     db_path = tmp_path / "test.db"
@@ -170,6 +172,8 @@ def test_receipts_users_restart(tmp_path):
 def test_deleted_database(tmp_path):
     database_path = tmp_path / "deleted.db"
     database = Database(database_path)
+    database.register("john", "BigGreenPlankton67@")
+    assert database.has_users() == True
     database.close()
 
     database_path.unlink()
