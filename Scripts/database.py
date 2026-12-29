@@ -3,7 +3,6 @@ from pathlib import Path
 import hmac
 from hashlib import pbkdf2_hmac
 from secrets import token_bytes
-
 from receipt import Receipt
 
 DEFAULT_WARRANTY_DAYS = 730

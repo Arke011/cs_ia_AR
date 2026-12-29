@@ -10,11 +10,10 @@ from filters_window import FiltersDialog
 from images import save_image, delete_image
 import sqlite3
 from dashboard import summarize, expiry_alerts, format_alert
-
-BAR_STEPS = 1000 # the tallest bar in the spending chart is 1000 steps high
 from export import export_csv, export_json
 from image_viewer import ImageViewer
 
+BAR_STEPS = 1000 # the tallest bar in the spending chart is 1000 steps high
 
 class MainWindow(QMainWindow):
     def __init__(self, db, user, images_dir):  # initialize with database, authenticated user, and image folder path
