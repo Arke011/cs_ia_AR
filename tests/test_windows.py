@@ -70,23 +70,18 @@ def test_receiptdialog_rejects_empty_field(application, tmp_path, monkeypatch):
     assert messages == ["Product name cannot be empty"]
     assert dialog.values == None
 
-def test_receiptdialog_database_save(application, tmp_path):
-    dialog = create_receiptdialog("Shovel", "12.34", "2026-01-01", "Shop", "Tools", tmp_path)
+def test_receiptdialog_database_save(application, database, tmp_path):
+    dialog = create_receiptdialog("Shovel", "12.34", "2026-01-01",
+                                   "Shop", "Tools", tmp_path)
 
-    database_path = tmp_path / "savedreceipts.db"
-    database = Database(database_path)
+    user_id = database.register("john", "groundBeefEnjoyer67")
 
-    try:
-        user_id = database.register("john", "groundBeefEnjoyer67")
-        
-        database.add_receipt(user_id, **dialog.values, image_path = None)
-        
-        receipts = database.receipts(user_id)
+    database.add_receipt(user_id, **dialog.values, image_path = None)
 
-        assert receipts[0].product_name == "Shovel"
-        assert receipts[0].price_cents == 1234
-    finally:
-        database.close()
+    receipts = database.receipts(user_id)
+
+    assert receipts[0].product_name == "Shovel"
+    assert receipts[0].price_cents == 1234
 
 def test_create_account_valid(application, database):
     dialog = CreateAccountDialog(database)
@@ -105,7 +100,7 @@ def test_create_account_invalid(application, database):
     dialog.create_accountBTN.click()
 
     assert dialog.errorLBL.text() == "Username must be between 4 and 32 characters"
-    assert dialog.user is None
+    assert dialog.user == None
 
 def test_login_valid(application, database):
     database.register("john", "heloIamNoobProgarmir67")
@@ -122,21 +117,21 @@ def test_export_disabled_without_receipts(application, database, tmp_path):
     user = database.find_user("john")
     window = MainWindow(database, user, tmp_path)
 
-    assert not window.export_csvBTN.isEnabled()
-    assert not window.export_jsonBTN.isEnabled()
+    assert window.export_csvBTN.isEnabled() == False
+    assert window.export_jsonBTN.isEnabled() == False
 
 def test_export_disabled_when_nothing_selected(application, database, tmp_path):
     database.register("john", "ImInTownPartysGoingDownITSGOINGDOWN@@armedANDdangerous@@")
     user = database.find_user("john")
-    
+
     database.add_receipt(user["user_id"], "Shovel", "Shop", "Tools", 1234, "2026-01-01", 365, 30, None)
 
     window = MainWindow(database, user, tmp_path)
 
-    assert window.export_csvBTN.isEnabled()
-    assert window.export_jsonBTN.isEnabled()
+    assert window.export_csvBTN.isEnabled() == True
+    assert window.export_jsonBTN.isEnabled() == True
 
     window.select_noneBTN.click()
 
-    assert not window.export_csvBTN.isEnabled()
-    assert not window.export_jsonBTN.isEnabled()
+    assert window.export_csvBTN.isEnabled() == False
+    assert window.export_jsonBTN.isEnabled() == False
