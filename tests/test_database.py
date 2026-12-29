@@ -57,17 +57,8 @@ def test_hashing_same_password():
     assert first_hash != second_hash
 
 def add_sample_receipt(database, user_id, price_cents, image_path = None, product_name = "MP3 Player"):
-    return database.add_receipt(
-        user_id,
-        product_name,
-        "kilobaitas.lt",
-        "Electronics",
-        price_cents,
-        "2026-01-01",
-        365,
-        14,
-        image_path,
-    )
+    return database.add_receipt(user_id, product_name, "kilobaitas.lt", "Electronics", 
+                                price_cents, "2026-01-01", 365, 14, image_path)
 
 def test_add_receipt(database):
     user_id = database.register("antanas", "SuslaviciuS")
