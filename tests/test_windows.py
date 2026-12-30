@@ -1,10 +1,10 @@
 import pytest
 from PyQt6.QtWidgets import QApplication, QMessageBox
-from create_account_window import CreateAccountDialog
-from login_window import LoginDialog
-from main_window import MainWindow
-from receipt_window import ReceiptDialog
-from database import Database
+from create_account_window import CreateAccountDialog # pyright: ignore[reportMissingImports]
+from login_window import LoginDialog # pyright: ignore[reportMissingImports]
+from main_window import MainWindow # pyright: ignore[reportMissingImports]
+from receipt_window import ReceiptDialog # pyright: ignore[reportMissingImports]
+from database import Database # pyright: ignore[reportMissingImports]
 
 """The functions below address row 1, row9 and row 10 of the testing plan in Table 8."""
 
